@@ -1,0 +1,10 @@
+{
+  "name": "Kasa — Learn English",
+  "short_name": "Kasa",
+  "description": "Staged English learning with short stories, read-aloud practice, and two-way Twi and English translation.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8F6F1",
+  "theme_color": "#B5543A",
+  "orientation": "portrait"
+}
