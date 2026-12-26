@@ -1,0 +1,7 @@
+backend/models/
+*.pt
+*.bin
+*.safetensors
+*.onnx
+__pycache__/
+.venv/

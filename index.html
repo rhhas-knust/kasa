@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F8F6F1" />
+  <meta name="description" content="Kasa — Staged English learning with Twi support, short stories, and read-aloud practice." />
+  <title>Kasa — Learn English</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #F8F6F1;
+      --surface: #FFFFFF;
+      --surface-soft: #F3F0E9;
+      --border: #E2E0D8;
+      --ink: #232220;
+      --muted: #69655E;
+      --accent: #B5543A;
+      --accent-dark: #96422C;
+      --accent-soft: #F6EAE6;
+      --ok-bg: #EAF3EC;
+      --ok-ink: #234E31;
+      --warn-bg: #F5EFE3;
+      --warn-ink: #5A4520;
+      --skeleton-base: #EAE8E1;
+      --skeleton-shine: #F4F3EE;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --tap-min: 48px;
+      --nav-h: 68px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #EFECE5;
+      color: var(--ink);
+      font-family: var(--font);
+      min-height: 100%;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.05);
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 58px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .top-right { display: flex; align-items: center; gap: 6px; }
+
+    .streak-pill {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:active { background: var(--surface-soft); }
+
+    .status-banner {
+      display: none;
+      align-items: center;
+      padding: 9px 16px;
+      font-size: 13px;
+      line-height: 1.35;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .status-banner.visible { display: flex; }
+    .status-banner.offline { background: var(--warn-bg); color: var(--warn-ink); }
+    .status-banner.online { background: var(--ok-bg); color: var(--ok-ink); }
+
+    main {
+      flex: 1;
+      padding: 16px 16px calc(var(--nav-h) + 28px);
+    }
+
+    .screen { display: none; animation: fadeIn 160ms ease-out; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-heading {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 2px 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 0 16px;
+      line-height: 1.45;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: var(--tap-min);
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-family: var(--font);
+      font-size: 16px;
+      font-weight: 600;
+      padding: 12px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 150ms ease, opacity 150ms ease;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--accent); color: #FFFFFF; }
+    .btn-primary:active { background: var(--accent-dark); }
+    .btn-secondary { background: #4F4B45; color: #FFFFFF; }
+    .btn-secondary:active { background: #3D3A35; }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border); }
+    .btn-outline:active { background: var(--surface-soft); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent); }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+
+    /* Stage Path */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .stage-card.locked {
+      opacity: 0.65;
+      background: var(--surface-soft);
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stage-num {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .stage-title { font-size: 18px; font-weight: 700; margin: 0 0 3px; }
+    .stage-desc { font-size: 13px; color: var(--muted); margin: 0; }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-done { background: var(--ok-bg); color: var(--ok-ink); }
+    .badge-open { background: var(--accent-soft); color: var(--accent); }
+    .badge-locked { background: var(--border); color: var(--muted); }
+
+    .lesson-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lesson-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FCFBF8;
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .lesson-btn:active { background: var(--surface-soft); }
+    .lesson-btn.done { background: var(--ok-bg); border-color: #CFE3D4; color: var(--ok-ink); }
+    .lesson-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+
+    .lesson-meta { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .lesson-btn.done .lesson-meta { color: var(--ok-ink); }
+
+    /* Active Lesson View */
+    .back-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 20%;
+      transition: width 220ms ease;
+    }
+
+    .progress-label { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+
+    .prompt-en {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 6px 0 8px;
+    }
+
+    .twi-hint-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .twi-hint-box.open { display: block; }
+
+    .option-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+
+    .option-btn {
+      min-height: 52px;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .option-btn.correct { background: var(--ok-bg); border-color: #234E31; color: var(--ok-ink); font-weight: 600; }
+    .option-btn.wrong { background: #FBECEA; border-color: #A63A2B; color: #8A2B1F; }
+
+    .feedback-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .feedback-box.ok { display: block; background: var(--ok-bg); color: var(--ok-ink); }
+    .feedback-box.warn { display: block; background: var(--warn-bg); color: var(--warn-ink); }
+
+    /* Read Aloud */
+    .speak-target {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .word-chip {
+      display: inline-block;
+      padding: 2px 5px;
+      margin: 1px;
+      border-radius: 6px;
+    }
+
+    .word-chip.matched { background: var(--ok-bg); color: var(--ok-ink); }
+    .word-chip.missed { background: var(--warn-bg); color: var(--warn-ink); }
+
+    .mic-btn {
+      min-height: 54px;
+      width: 100%;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .mic-btn.listening {
+      background: #234E31;
+    }
+
+    /* Stories */
+    .story-passage {
+      font-size: 18px;
+      line-height: 1.65;
+      color: var(--ink);
+      margin: 8px 0 14px;
+    }
+
+    .story-word {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 1px 2px;
+      transition: background 120ms ease;
+    }
+
+    .story-word:hover, .story-word:active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .word-popover {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .word-popover.open { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    /* Translate */
+    textarea.twi-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #FCFBF8;
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 20px;
+      line-height: 1.4;
+      padding: 12px 14px;
+      min-height: 92px;
+      resize: none;
+      outline: none;
+    }
+
+    textarea.twi-input:focus { border-color: var(--accent); background: #FFFFFF; }
+
+    .special-chars { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+    .char-chip {
+      min-width: 44px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .char-hint { font-size: 12px; color: var(--muted); margin-left: auto; }
+    .english-output { font-size: 26px; font-weight: 700; line-height: 1.3; margin: 4px 0 6px; }
+    .phonetic-text { font-size: 15px; color: var(--muted); margin: 0 0 12px; }
+    .save-row { margin-top: 10px; display: flex; gap: 8px; }
+
+    .category-select {
+      min-height: var(--tap-min);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FCFBF8;
+      color: var(--ink);
+      font-size: 15px;
+      padding: 0 12px;
+      font-family: var(--font);
+    }
+
+    /* Skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+      border-radius: 8px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skel-line { height: 16px; margin-bottom: 10px; }
+    .skel-line.lg { height: 28px; width: 78%; }
+    .skel-line.md { height: 16px; width: 52%; }
+    .skel-btn { height: 48px; border-radius: 12px; }
+
+    /* Search & Phrasebook */
+    .search-box {
+      width: 100%;
+      min-height: var(--tap-min);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 16px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .group-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 16px 0 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .phrase-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .phrase-twi { font-size: 17px; font-weight: 700; margin: 0 0 3px; }
+    .phrase-en { font-size: 15px; color: var(--muted); margin: 0; }
+    .phrase-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+    .audio-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 15px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 34, 32, 0.35);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 40;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      padding: 18px 16px 26px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .modal-title { font-size: 18px; font-weight: 700; margin: 0; }
+
+    .text-input {
+      width: 100%;
+      min-height: var(--tap-min);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 16px;
+      color: var(--ink);
+      background: #FCFBF8;
+      margin-bottom: 12px;
+    }
+
+    .helper-text { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 0 0 14px; }
+
+    /* 4-Tab Android Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: var(--nav-h);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .nav-btn.active { color: var(--accent); }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-h) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+      z-index: 50;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show { opacity: 1; }
+    svg { flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">K</div>
+        <h1 class="brand-title">Kasa</h1>
+      </div>
+      <div class="top-right">
+        <span id="headerPoints" class="streak-pill">0 done</span>
+        <button class="icon-btn" id="openSettingsBtn" aria-label="Settings">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.26 1.3.73 1.77.47.47 1.11.73 1.77.73H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
+      <span id="statusText"></span>
+    </div>
+
+    <main>
+      <!-- TAB 1: STAGED LEARNING PATH -->
+      <section id="screen-path" class="screen active" aria-label="Learning Path">
+        <div id="pathListView">
+          <h2 class="section-heading">Your Path</h2>
+          <p class="section-sub">Learn English step by step. Tap any stage lesson to begin or practise reading aloud.</p>
+          <div id="stagesContainer"></div>
+        </div>
+
+        <div id="lessonPlayerView" style="display:none;">
+          <div class="back-row">
+            <button type="button" id="exitLessonBtn" class="icon-btn" aria-label="Back to path">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <div class="progress-track">
+              <div id="lessonProgressFill" class="progress-fill"></div>
+            </div>
+            <span id="lessonProgressText" class="progress-label">1 of 3</span>
+          </div>
+
+          <div id="lessonCard" class="card"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ENGLISH STORIES -->
+      <section id="screen-stories" class="screen" aria-label="Stories">
+        <div id="storiesListView">
+          <h2 class="section-heading">Stories</h2>
+          <p class="section-sub">Read short English stories, listen aloud, tap words for help, and answer quick questions.</p>
+          <div id="storiesList"></div>
+        </div>
+
+        <div id="storyReaderView" style="display:none;">
+          <div class="back-row">
+            <button type="button" id="exitStoryBtn" class="icon-btn" aria-label="Back to stories">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <h2 id="storyReaderTitle" class="section-heading" style="font-size:19px;margin:0;">Story</h2>
+          </div>
+
+          <div class="card">
+            <div class="field-label">
+              <span>Read &amp; Listen</span>
+              <span style="text-transform:none;letter-spacing:0;font-weight:500;">Tap any word for help</span>
+            </div>
+            <div id="wordPopover" class="word-popover" role="status">
+              <span id="wordPopoverText"></span>
+              <button type="button" id="wordPopoverListen" class="char-chip" style="height:36px;font-size:14px;">Hear</button>
+            </div>
+            <p id="storyPassage" class="story-passage"></p>
+            <div class="btn-row">
+              <button type="button" id="storyListenBtn" class="btn btn-primary">Listen</button>
+              <button type="button" id="storySlowBtn" class="btn btn-secondary">Slow</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="field-label"><span>Quick Questions</span></div>
+            <div id="storyQuestions"></div>
+            <div id="storyScoreFeedback" class="feedback-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TRANSLATE -->
+      <section id="screen-translate" class="screen" aria-label="Translate">
+        <h2 class="section-heading">Translate</h2>
+        <p class="section-sub">Type Twi to check it in English. Spelling doesn’t need to be perfect.</p>
+
+        <div class="card">
+          <div class="field-label">
+            <span>Twi</span>
+            <button type="button" id="clearInputBtn" style="background:none;border:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;padding:4px 6px;">Clear</button>
+          </div>
+          <textarea id="twiInput" class="twi-input" placeholder="e.g. Wo ho te sɛn?" rows="3" autocapitalize="sentences"></textarea>
+          <div class="special-chars" aria-label="Twi characters">
+            <button type="button" class="char-chip" data-char="ɛ">ɛ</button>
+            <button type="button" class="char-chip" data-char="ɔ">ɔ</button>
+            <button type="button" class="char-chip" data-char="Ɛ">Ɛ</button>
+            <button type="button" class="char-chip" data-char="Ɔ">Ɔ</button>
+            <span class="char-hint">Tap to insert</span>
+          </div>
+          <button type="button" id="translateBtn" class="btn btn-primary btn-block" style="margin-top:12px;">
+            Translate to English
+          </button>
+        </div>
+
+        <div id="translateSkeleton" class="card" style="display:none;" aria-hidden="true">
+          <div class="skel-line md"></div>
+          <div class="skel-line lg"></div>
+          <div class="skel-line md" style="width:38%; margin-bottom:16px;"></div>
+          <div class="btn-row" style="margin-top:0;">
+            <div class="skel-btn"></div>
+            <div class="skel-btn"></div>
+          </div>
+        </div>
+
+        <div id="outputCard" class="card">
+          <div class="field-label">
+            <span>English</span>
+            <span id="outputSource" style="font-weight:500;text-transform:none;letter-spacing:0;">Starter phrase</span>
+          </div>
+          <p id="englishOutput" class="english-output">How are you?</p>
+          <p id="phoneticOutput" class="phonetic-text">Wo ho te sɛn?</p>
+          <div class="btn-row">
+            <button type="button" id="listenBtn" class="btn btn-primary">Listen</button>
+            <button type="button" id="slowBtn" class="btn btn-secondary">Slow</button>
+          </div>
+          <div class="save-row">
+            <select id="categorySelect" class="category-select" aria-label="Phrase category">
+              <option value="Greetings">Greetings</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Everyday">Everyday</option>
+              <option value="Family">Family</option>
+            </select>
+            <button type="button" id="savePhraseBtn" class="btn btn-outline" style="flex:1;">Save to Phrases</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MY PHRASES -->
+      <section id="screen-phrases" class="screen" aria-label="My Phrases">
+        <h2 class="section-heading">My Phrases</h2>
+        <p class="section-sub">Saved words and sentences stay available offline. Fuzzy search ignores accents.</p>
+        <input type="search" id="searchPhrases" class="search-box" placeholder="Search phrases (e.g. kyew or morning)…" aria-label="Search saved phrases" />
+        <div id="phrasesSkeleton" style="display:none;" aria-hidden="true">
+          <div class="card"><div class="skel-line md"></div><div class="skel-line" style="width:65%;margin-bottom:0;"></div></div>
+          <div class="card"><div class="skel-line md"></div><div class="skel-line" style="width:55%;margin-bottom:0;"></div></div>
+        </div>
+        <div id="phrasesList"></div>
+      </section>
+    </main>
+
+    <!-- 4-Tab Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-btn active" data-screen="path" aria-current="page">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg>
+        Path
+      </button>
+      <button type="button" class="nav-btn" data-screen="stories">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+        Stories
+      </button>
+      <button type="button" class="nav-btn" data-screen="translate">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg>
+        Translate
+      </button>
+      <button type="button" class="nav-btn" data-screen="phrases">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        Phrases
+      </button>
+    </nav>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 id="settingsTitle" class="modal-title">Connection Settings</h3>
+          <button type="button" id="closeSettingsBtn" class="icon-btn" aria-label="Close">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <label for="apiUrlInput" class="field-label" style="margin-bottom:6px;">Backend API URL</label>
+        <input type="url" id="apiUrlInput" class="text-input" placeholder="http://localhost:8000" />
+        <p class="helper-text">
+          Connects to the FastAPI server running your <strong>twi-en-pt</strong> model. Stages, stories, read-aloud practice, and saved phrases remain usable offline.
+        </p>
+        <button type="button" id="saveSettingsBtn" class="btn btn-primary btn-block">Save settings</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      phrases: "kasa_v2_saved_phrases",
+      cache: "kasa_v2_translation_cache",
+      apiUrl: "kasa_v2_api_url",
+      progress: "kasa_v2_progress"
+    };
+
+    const DEFAULT_API_URL = "http://localhost:8000";
+
+    const STARTER_PHRASES = [
+      { twi: "Wo ho te sɛn?", english: "How are you?", category: "Greetings" },
+      { twi: "Akwaaba", english: "Welcome", category: "Greetings" },
+      { twi: "Me da ase", english: "Thank you", category: "Greetings" },
+      { twi: "Maakye", english: "Good morning", category: "Greetings" },
+      { twi: "Wɔtɔn sɛn?", english: "How much is it?", category: "Shopping" },
+      { twi: "Ɛyɛ den", english: "It is expensive", category: "Shopping" },
+      { twi: "Me pa wo kyɛw", english: "Please / Excuse me", category: "Everyday" },
+      { twi: "Me te aseɛ", english: "I understand", category: "Everyday" },
+      { twi: "Nante yie", english: "Safe journey / Goodbye", category: "Everyday" },
+      { twi: "Me dɔ wo", english: "I love you", category: "Family" }
+    ];
+
+    const WORD_HELP = {
+      "market": "dwa / edwa",
+      "tomatoes": "ntoos",
+      "morning": "anɔpa",
+      "seller": "detɔnfoɔ",
+      "price": "boɔ",
+      "expensive": "ɛyɛ den",
+      "cheaper": "ne boɔ nnyɛ den",
+      "thank": "medaase",
+      "bag": "kotoku",
+      "change": "nsakyeraeɛ",
+      "phone": "tɛlefon / fon",
+      "calling": "frɛ",
+      "doctor": "dɔkota",
+      "clinic": "ayaresabea",
+      "appointment": "nhyiamu / mmere a wɔahyɛ",
+      "tomorrow": "ɔkyena",
+      "bus": "bɔs",
+      "station": "lɔre gyinabea",
+      "please": "me pa wo kyɛw",
+      "help": "mmoa"
+    };
+
+    const STAGES = [
+      {
+        id: "stage-1",
+        num: "Stage 1",
+        title: "Everyday Confidence",
+        desc: "Polite requests, greetings, and simple replies.",
+        lessons: [
+          {
+            id: "s1-l1",
+            title: "Polite Greetings",
+            type: "quiz",
+            steps: [
+              {
+                kind: "choice",
+                prompt: "Someone says: “Good morning, how are you?” What is the best reply?",
+                twiHelp: "Obi bisa wo sɛ: ‘Maakye, wo ho te sɛn?’ — mmuaeɛ pa ne deɛn?",
+                speak: "Good morning, how are you?",
+                options: ["I am very well, thank you.", "Please close the door.", "How much is the bus?"],
+                answer: 0
+              },
+              {
+                kind: "speak",
+                target: "Good morning, how are you today?",
+                twiHelp: "Maakye, wo ho te sɛn nnɛ?"
+              },
+              {
+                kind: "choice",
+                prompt: "Which phrase sounds polite when asking for help?",
+                twiHelp: "Asɛm bɛn na ɛyɛ obu sɛ worebisa mmoa?",
+                speak: "Excuse me, could you help me please?",
+                options: ["Give me that now.", "Excuse me, could you help me please?", "I do not want it."],
+                answer: 1
+              }
+            ]
+          },
+          {
+            id: "s1-l2",
+            title: "Read Aloud: Polite Words",
+            type: "speak",
+            steps: [
+              { kind: "speak", target: "Thank you very much", twiHelp: "Me da wo ase paa" },
+              { kind: "speak", target: "Please say that again slowly", twiHelp: "Me pa wo kyɛw, san ka no brɛoo bio" },
+              { kind: "speak", target: "I understand now", twiHelp: "Me te aseɛ seesei" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "stage-2",
+        num: "Stage 2",
+        title: "Out & About",
+        desc: "Shopping, prices, directions, and transport.",
+        lessons: [
+          {
+            id: "s2-l1",
+            title: "At the Market & Shop",
+            type: "quiz",
+            steps: [
+              {
+                kind: "choice",
+                prompt: "How do you ask the price of tomatoes?",
+                twiHelp: "Wobisa ntoos boɔ sɛn wɔ Borɔfo mu?",
+                speak: "How much are the tomatoes?",
+                options: ["Where is the station?", "How much are the tomatoes?", "What time is lunch?"],
+                answer: 1
+              },
+              {
+                kind: "speak",
+                target: "That is a bit expensive",
+                twiHelp: "Ɛyɛ den kakra"
+              },
+              {
+                kind: "choice",
+                prompt: "What does “Do you have smaller change?” mean?",
+                twiHelp: "‘Do you have smaller change?’ kyerɛ sɛn?",
+                speak: "Do you have smaller change?",
+                options: ["Can I have a plastic bag?", "Do you have smaller notes or coins?", "Are you closing soon?"],
+                answer: 1
+              }
+            ]
+          },
+          {
+            id: "s2-l2",
+            title: "Read Aloud: Asking Directions",
+            type: "speak",
+            steps: [
+              { kind: "speak", target: "Where is the bus station?", twiHelp: "Lɔre gyinabea no wɔ he?" },
+              { kind: "speak", target: "Turn left at the corner", twiHelp: "Dane kɔ benkum wɔ ntwea no so" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "stage-3",
+        num: "Stage 3",
+        title: "Phone Calls & Appointments",
+        desc: "Speaking clearly on the phone and booking visits.",
+        lessons: [
+          {
+            id: "s3-l1",
+            title: "Confirming an Appointment",
+            type: "quiz",
+            steps: [
+              {
+                kind: "choice",
+                prompt: "You want to see the doctor tomorrow morning. What do you say?",
+                twiHelp: "Wopɛ sɛ wohunu dɔkota no ɔkyena anɔpa.",
+                speak: "I would like to book an appointment for tomorrow morning.",
+                options: ["I would like to book an appointment for tomorrow morning.", "The tomatoes are fresh today.", "Turn right after the bank."],
+                answer: 0
+              },
+              {
+                kind: "speak",
+                target: "Please hold on for a moment",
+                twiHelp: "Me pa wo kyɛw, twɛn kakra"
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const STORIES = [
+      {
+        id: "story-market",
+        stage: "Stage 1–2",
+        title: "A Trip to the Market",
+        text: "On Saturday morning, Ama walks to the market to buy fresh tomatoes. She greets the seller with a warm smile and asks for the price. The seller says the bag is twenty cedis, which sounds a little expensive. Ama politely asks if she can get a cheaper price. They agree, she pays, and she says thank you before heading home with her change.",
+        questions: [
+          {
+            q: "When did Ama walk to the market?",
+            options: ["Friday night", "Saturday morning", "Sunday afternoon"],
+            answer: 1
+          },
+          {
+            q: "What did Ama want to buy?",
+            options: ["Bread", "Fresh tomatoes", "Shoes"],
+            answer: 1
+          },
+          {
+            q: "What did Ama say before heading home?",
+            options: ["Thank you", "Good night", "Please call later"],
+            answer: 0
+          }
+        ]
+      },
+      {
+        id: "story-clinic",
+        stage: "Stage 2–3",
+        title: "Calling the Clinic",
+        text: "Akosua picks up her phone to call the local clinic. She wants to book an appointment with the doctor for tomorrow morning. The receptionist speaks quickly, so Akosua says, please say that again slowly. The receptionist repeats the time kindly. Akosua writes it down, says thank you for your help, and ends the call feeling confident.",
+        questions: [
+          {
+            q: "Who did Akosua want to see at the clinic?",
+            options: ["The doctor", "Her teacher", "The driver"],
+            answer: 0
+          },
+          {
+            q: "What did Akosua say when the receptionist spoke quickly?",
+            options: ["Goodbye", "Please say that again slowly", "How much is it?"],
+            answer: 1
+          }
+        ]
+      }
+    ];
+
+    // ---------- State ----------
+    let savedPhrases = loadJSON(STORAGE_KEYS.phrases, STARTER_PHRASES);
+    let translationCache = loadJSON(STORAGE_KEYS.cache, buildInitialCache(STARTER_PHRASES));
+    let apiBaseUrl = localStorage.getItem(STORAGE_KEYS.apiUrl) || DEFAULT_API_URL;
+    let progress = loadJSON(STORAGE_KEYS.progress, { completedLessons: [], completedStories: [] });
+    let currentResult = { twi: "Wo ho te sɛn?", english: "How are you?", source: "Starter phrase" };
+    let activeLesson = null;
+    let activeStepIdx = 0;
+    let activeStory = null;
+    let recognition = null;
+    let onlineBannerTimer = null;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch { return fallback; }
+    }
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEYS.progress, JSON.stringify(progress));
+      const total = progress.completedLessons.length + progress.completedStories.length;
+      document.getElementById("headerPoints").textContent = `${total} done`;
+    }
+
+    function buildInitialCache(list) {
+      const map = {};
+      list.forEach((p) => { map[fuzzyNorm(p.twi)] = p.english; });
+      return map;
+    }
+
+    function fuzzyNorm(text) {
+      return (text || "")
+        .toLowerCase()
+        .replace(/ɛ/g, "e")
+        .replace(/ɔ/g, "o")
+        .replace(/[^\w\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function updateConnectivityNotice(state) {
+      const banner = document.getElementById("statusBanner");
+      const text = document.getElementById("statusText");
+      clearTimeout(onlineBannerTimer);
+      if (state === "offline") {
+        banner.className = "status-banner offline visible";
+        text.textContent = "No internet connection. Showing saved data.";
+      } else if (state === "online") {
+        banner.className = "status-banner online visible";
+        text.textContent = "Connection restored.";
+        onlineBannerTimer = setTimeout(() => banner.classList.remove("visible"), 3000);
+      } else {
+        banner.classList.remove("visible");
+      }
+    }
+
+    window.addEventListener("offline", () => updateConnectivityNotice("offline"));
+    window.addEventListener("online", () => updateConnectivityNotice("online"));
+    if (!navigator.onLine) updateConnectivityNotice("offline");
+
+    // ---------- Speech Synthesis (British English) ----------
+    function speakEnglish(text, rate = 1.0) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Audio playback is not available on this device.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-GB";
+      u.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const gb = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en"));
+      if (gb) u.voice = gb;
+      window.speechSynthesis.speak(u);
+    }
+
+    // ---------- Navigation ----------
+    const navButtons = document.querySelectorAll(".nav-btn");
+    const screens = document.querySelectorAll(".screen");
+
+    function switchScreen(name) {
+      screens.forEach((s) => s.classList.toggle("active", s.id === `screen-${name}`));
+      navButtons.forEach((btn) => {
+        const active = btn.dataset.screen === name;
+        btn.classList.toggle("active", active);
+        if (active) btn.setAttribute("aria-current", "page");
+        else btn.removeAttribute("aria-current");
+      });
+      if (name === "path") renderStages();
+      if (name === "stories") renderStoriesList();
+      if (name === "phrases") showPhrasesWithSkeleton();
+    }
+
+    navButtons.forEach((btn) => btn.addEventListener("click", () => switchScreen(btn.dataset.screen)));
+
+    // ---------- TAB 1: PATH & LESSONS ----------
+    const pathListView = document.getElementById("pathListView");
+    const lessonPlayerView = document.getElementById("lessonPlayerView");
+    const stagesContainer = document.getElementById("stagesContainer");
+    const lessonCard = document.getElementById("lessonCard");
+    const lessonProgressFill = document.getElementById("lessonProgressFill");
+    const lessonProgressText = document.getElementById("lessonProgressText");
+
+    function isStageUnlocked(index) {
+      if (index === 0) return true;
+      const prev = STAGES[index - 1];
+      return prev.lessons.every((l) => progress.completedLessons.includes(l.id));
+    }
+
+    function renderStages() {
+      pathListView.style.display = "block";
+      lessonPlayerView.style.display = "none";
+
+      stagesContainer.innerHTML = STAGES.map((stage, idx) => {
+        const unlocked = isStageUnlocked(idx);
+        const allDone = stage.lessons.every((l) => progress.completedLessons.includes(l.id));
+        const badgeClass = allDone ? "badge-done" : unlocked ? "badge-open" : "badge-locked";
+        const badgeText = allDone ? "Completed" : unlocked ? "Ready" : "Locked";
+
+        const lessonsHTML = stage.lessons.map((lesson) => {
+          const done = progress.completedLessons.includes(lesson.id);
+          return `
+            <button type="button" class="lesson-btn ${done ? "done" : ""}" data-lesson="${lesson.id}" ${unlocked ? "" : "disabled"}>
+              <span>${escapeHTML(lesson.title)}</span>
+              <span class="lesson-meta">${done ? "Done" : lesson.type === "speak" ? "Speak" : "Start"}</span>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="stage-card ${unlocked ? "" : "locked"}">
+            <div class="stage-header">
+              <div>
+                <div class="stage-num">${escapeHTML(stage.num)}</div>
+                <h3 class="stage-title">${escapeHTML(stage.title)}</h3>
+                <p class="stage-desc">${escapeHTML(stage.desc)}</p>
+              </div>
+              <span class="badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="lesson-list">${lessonsHTML}</div>
+          </div>
+        `;
+      }).join("");
+
+      stagesContainer.querySelectorAll("[data-lesson]").forEach((btn) => {
+        btn.addEventListener("click", () => startLesson(btn.dataset.lesson));
+      });
+    }
+
+    function startLesson(lessonId) {
+      for (const stage of STAGES) {
+        const found = stage.lessons.find((l) => l.id === lessonId);
+        if (found) { activeLesson = found; break; }
+      }
+      if (!activeLesson) return;
+      activeStepIdx = 0;
+      pathListView.style.display = "none";
+      lessonPlayerView.style.display = "block";
+      renderLessonStep();
+    }
+
+    document.getElementById("exitLessonBtn").addEventListener("click", () => {
+      if (recognition) { try { recognition.stop(); } catch {} }
+      renderStages();
+    });
+
+    function renderLessonStep() {
+      const steps = activeLesson.steps;
+      const step = steps[activeStepIdx];
+      lessonProgressText.textContent = `${activeStepIdx + 1} of ${steps.length}`;
+      lessonProgressFill.style.width = `${((activeStepIdx + 1) / steps.length) * 100}%`;
+
+      if (step.kind === "choice") {
+        lessonCard.innerHTML = `
+          <div class="field-label"><span>${escapeHTML(activeLesson.title)}</span></div>
+          <p class="prompt-en">${escapeHTML(step.prompt)}</p>
+          <div class="btn-row" style="margin-top:6px;">
+            <button type="button" class="btn btn-outline" id="stepHearBtn">Listen</button>
+            <button type="button" class="btn btn-soft" id="stepTwiBtn">Twi help</button>
+          </div>
+          <div id="stepTwiBox" class="twi-hint-box">${escapeHTML(step.twiHelp)}</div>
+          <div class="option-list">
+            ${step.options.map((opt, i) => `<button type="button" class="option-btn" data-opt="${i}">${escapeHTML(opt)}</button>`).join("")}
+          </div>
+          <div id="stepFeedback" class="feedback-box"></div>
+          <button type="button" id="stepNextBtn" class="btn btn-primary btn-block" style="display:none;margin-top:12px;">
+            ${activeStepIdx + 1 === steps.length ? "Finish lesson" : "Continue"}
+          </button>
+        `;
+
+        document.getElementById("stepHearBtn").addEventListener("click", () => speakEnglish(step.speak, 0.95));
+        document.getElementById("stepTwiBtn").addEventListener("click", () => {
+          document.getElementById("stepTwiBox").classList.toggle("open");
+        });
+
+        lessonCard.querySelectorAll("[data-opt]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = Number(btn.dataset.opt);
+            const fb = document.getElementById("stepFeedback");
+            lessonCard.querySelectorAll("[data-opt]").forEach((b) => b.classList.remove("wrong", "correct"));
+            if (chosen === step.answer) {
+              btn.classList.add("correct");
+              fb.className = "feedback-box ok";
+              fb.textContent = "Well done! That is the natural response.";
+              document.getElementById("stepNextBtn").style.display = "inline-flex";
+              speakEnglish(step.options[step.answer], 0.95);
+            } else {
+              btn.classList.add("wrong");
+              fb.className = "feedback-box warn";
+              fb.textContent = "Not quite — try another option or tap Twi help.";
+            }
+          });
+        });
+
+        document.getElementById("stepNextBtn").addEventListener("click", advanceLesson);
+      } else {
+        // Read Aloud step
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const canSpeak = Boolean(SpeechRec) && navigator.onLine;
+
+        lessonCard.innerHTML = `
+          <div class="field-label"><span>Read Aloud</span></div>
+          <p class="section-sub" style="margin-bottom:6px;">Listen first, then read this phrase out loud.</p>
+          <p id="speakTargetText" class="speak-target">${escapeHTML(step.target)}</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-outline" id="stepHearBtn">Listen</button>
+            <button type="button" class="btn btn-soft" id="stepTwiBtn">Twi help</button>
+          </div>
+          <div id="stepTwiBox" class="twi-hint-box">${escapeHTML(step.twiHelp)}</div>
+          <button type="button" id="micBtn" class="mic-btn" ${canSpeak ? "" : "disabled"}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+            ${canSpeak ? "Tap to speak" : "Mic check needs internet"}
+          </button>
+          <div id="stepFeedback" class="feedback-box"></div>
+          <button type="button" id="stepNextBtn" class="btn btn-outline btn-block" style="margin-top:12px;">
+            ${activeStepIdx + 1 === steps.length ? "Finish lesson" : "Continue"}
+          </button>
+        `;
+
+        document.getElementById("stepHearBtn").addEventListener("click", () => speakEnglish(step.target, 0.85));
+        document.getElementById("stepTwiBtn").addEventListener("click", () => {
+          document.getElementById("stepTwiBox").classList.toggle("open");
+        });
+
+        const micBtn = document.getElementById("micBtn");
+        if (canSpeak) {
+          micBtn.addEventListener("click", () => {
+            try {
+              if (recognition) recognition.stop();
+              recognition = new SpeechRec();
+              recognition.lang = "en-GB";
+              recognition.interimResults = false;
+              micBtn.classList.add("listening");
+              micBtn.lastChild.textContent = " Listening…";
+
+              recognition.onresult = (e) => {
+                const spoken = e.results[0][0].transcript || "";
+                evaluateSpeech(step.target, spoken);
+              };
+              recognition.onerror = () => {
+                showToast("Could not hear clearly. Try again.");
+              };
+              recognition.onend = () => {
+                micBtn.classList.remove("listening");
+                micBtn.lastChild.textContent = " Tap to speak";
+              };
+              recognition.start();
+            } catch {
+              showToast("Microphone check is unavailable.");
+            }
+          });
+        }
+
+        document.getElementById("stepNextBtn").addEventListener("click", advanceLesson);
+      }
+    }
+
+    function evaluateSpeech(target, spoken) {
+      const targetWords = target.split(/\s+/);
+      const spokenNorm = fuzzyNorm(spoken).split(/\s+/);
+      let hits = 0;
+
+      const html = targetWords.map((w) => {
+        const clean = fuzzyNorm(w);
+        const ok = spokenNorm.includes(clean);
+        if (ok) hits++;
+        return `<span class="word-chip ${ok ? "matched" : "missed"}">${escapeHTML(w)}</span>`;
+      }).join(" ");
+
+      document.getElementById("speakTargetText").innerHTML = html;
+      const fb = document.getElementById("stepFeedback");
+      const score = hits / Math.max(1, targetWords.length);
+      if (score >= 0.7) {
+        fb.className = "feedback-box ok";
+        fb.textContent = `Great reading! Heard: “${spoken}”.`;
+      } else {
+        fb.className = "feedback-box warn";
+        fb.textContent = `Heard: “${spoken}”. Listen once more and try the highlighted words.`;
+      }
+    }
+
+    function advanceLesson() {
+      if (activeStepIdx + 1 < activeLesson.steps.length) {
+        activeStepIdx++;
+        renderLessonStep();
+      } else {
+        if (!progress.completedLessons.includes(activeLesson.id)) {
+          progress.completedLessons.push(activeLesson.id);
+          saveProgress();
+        }
+        showToast("Lesson completed!");
+        renderStages();
+      }
+    }
+
+    // ---------- TAB 2: STORIES ----------
+    const storiesListView = document.getElementById("storiesListView");
+    const storyReaderView = document.getElementById("storyReaderView");
+    const storiesList = document.getElementById("storiesList");
+    const storyPassage = document.getElementById("storyPassage");
+    const storyQuestions = document.getElementById("storyQuestions");
+    const wordPopover = document.getElementById("wordPopover");
+    const wordPopoverText = document.getElementById("wordPopoverText");
+    let popoverWord = "";
+
+    function renderStoriesList() {
+      storiesListView.style.display = "block";
+      storyReaderView.style.display = "none";
+
+      storiesList.innerHTML = STORIES.map((st) => {
+        const done = progress.completedStories.includes(st.id);
+        return `
+          <div class="stage-card" style="cursor:pointer;" data-story="${st.id}">
+            <div class="stage-header" style="margin-bottom:4px;">
+              <div>
+                <div class="stage-num">${escapeHTML(st.stage)}</div>
+                <h3 class="stage-title">${escapeHTML(st.title)}</h3>
+                <p class="stage-desc">${st.questions.length} comprehension questions</p>
+              </div>
+              <span class="badge ${done ? "badge-done" : "badge-open"}">${done ? "Read" : "Open"}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      storiesList.querySelectorAll("[data-story]").forEach((card) => {
+        card.addEventListener("click", () => openStory(card.dataset.story));
+      });
+    }
+
+    function openStory(id) {
+      activeStory = STORIES.find((s) => s.id === id);
+      if (!activeStory) return;
+      storiesListView.style.display = "none";
+      storyReaderView.style.display = "block";
+      document.getElementById("storyReaderTitle").textContent = activeStory.title;
+      wordPopover.classList.remove("open");
+
+      const wordsHTML = activeStory.text.split(/(\s+)/).map((tok) => {
+        if (!tok.trim()) return tok;
+        return `<span class="story-word" data-w="${escapeHTML(tok)}">${escapeHTML(tok)}</span>`;
+      }).join("");
+      storyPassage.innerHTML = wordsHTML;
+
+      storyPassage.querySelectorAll(".story-word").forEach((el) => {
+        el.addEventListener("click", () => {
+          const clean = fuzzyNorm(el.dataset.w);
+          popoverWord = el.dataset.w.replace(/[^\w'-]/g, "");
+          const help = WORD_HELP[clean] || translationCache[clean] || "Tap Hear to listen to pronunciation.";
+          wordPopoverText.innerHTML = `<strong>${escapeHTML(popoverWord)}</strong> — ${escapeHTML(help)}`;
+          wordPopover.classList.add("open");
+        });
+      });
+
+      const qStates = new Array(activeStory.questions.length).fill(false);
+      const scoreBox = document.getElementById("storyScoreFeedback");
+      scoreBox.className = "feedback-box";
+
+      storyQuestions.innerHTML = activeStory.questions.map((item, qi) => `
+        <div style="margin-bottom:14px;">
+          <p style="font-size:15px;font-weight:700;margin:0 0 8px;">${qi + 1}. ${escapeHTML(item.q)}</p>
+          <div class="option-list" style="margin-top:0;">
+            ${item.options.map((opt, oi) => `<button type="button" class="option-btn" data-qi="${qi}" data-oi="${oi}">${escapeHTML(opt)}</button>`).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      storyQuestions.querySelectorAll("[data-qi]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const qi = Number(btn.dataset.qi);
+          const oi = Number(btn.dataset.oi);
+          const siblings = storyQuestions.querySelectorAll(`[data-qi="${qi}"]`);
+          siblings.forEach((b) => b.classList.remove("wrong", "correct"));
+
+          if (oi === activeStory.questions[qi].answer) {
+            btn.classList.add("correct");
+            qStates[qi] = true;
+            if (qStates.every(Boolean)) {
+              scoreBox.className = "feedback-box ok";
+              scoreBox.textContent = "All questions answered correctly! Story completed.";
+              if (!progress.completedStories.includes(activeStory.id)) {
+                progress.completedStories.push(activeStory.id);
+                saveProgress();
+              }
+            }
+          } else {
+            btn.classList.add("wrong");
+            qStates[qi] = false;
+          }
+        });
+      });
+    }
+
+    document.getElementById("exitStoryBtn").addEventListener("click", () => {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      renderStoriesList();
+    });
+    document.getElementById("wordPopoverListen").addEventListener("click", () => speakEnglish(popoverWord, 0.85));
+    document.getElementById("storyListenBtn").addEventListener("click", () => activeStory && speakEnglish(activeStory.text, 0.95));
+    document.getElementById("storySlowBtn").addEventListener("click", () => activeStory && speakEnglish(activeStory.text, 0.68));
+
+    // ---------- TAB 3: TRANSLATE ----------
+    const twiInput = document.getElementById("twiInput");
+    const translateBtn = document.getElementById("translateBtn");
+    const translateSkeleton = document.getElementById("translateSkeleton");
+    const outputCard = document.getElementById("outputCard");
+    const englishOutput = document.getElementById("englishOutput");
+    const phoneticOutput = document.getElementById("phoneticOutput");
+    const outputSource = document.getElementById("outputSource");
+    const categorySelect = document.getElementById("categorySelect");
+
+    document.querySelectorAll(".char-chip[data-char]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const ch = chip.dataset.char;
+        const start = twiInput.selectionStart ?? twiInput.value.length;
+        const end = twiInput.selectionEnd ?? twiInput.value.length;
+        twiInput.value = twiInput.value.slice(0, start) + ch + twiInput.value.slice(end);
+        twiInput.focus();
+        twiInput.selectionStart = twiInput.selectionEnd = start + ch.length;
+      });
+    });
+
+    document.getElementById("clearInputBtn").addEventListener("click", () => {
+      twiInput.value = "";
+      twiInput.focus();
+    });
+
+    async function runTranslation() {
+      const phrase = twiInput.value.trim();
+      if (!phrase) { showToast("Please type a Twi phrase first."); twiInput.focus(); return; }
+
+      outputCard.style.display = "none";
+      translateSkeleton.style.display = "block";
+      translateBtn.disabled = true;
+
+      const key = fuzzyNorm(phrase);
+      let english = "";
+      let source = "";
+
+      try {
+        if (navigator.onLine && apiBaseUrl) {
+          const controller = new AbortController();
+          const tid = setTimeout(() => controller.abort(), 8000);
+          const res = await fetch(`${apiBaseUrl.replace(/\/$/, "")}/translate`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: phrase }),
+            signal: tid
+          });
+          clearTimeout(tid);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          english = (data.english || "").trim();
+          source = "Live model";
+          if (english) {
+            translationCache[key] = english;
+            localStorage.setItem(STORAGE_KEYS.cache, JSON.stringify(translationCache));
+          }
+        }
+      } catch {}
+
+      if (!english) {
+        if (translationCache[key]) {
+          english = translationCache[key];
+          source = "Saved offline";
+        } else {
+          // Fuzzy partial match fallback across saved phrases
+          const partial = savedPhrases.find((p) => fuzzyNorm(p.twi).includes(key) || key.includes(fuzzyNorm(p.twi)));
+          if (partial) {
+            english = partial.english;
+            source = "Closest saved phrase";
+          } else {
+            english = "Translation not cached yet.";
+            source = "Offline / backend unavailable";
+            showToast("Connect to your backend to translate new phrases.");
+          }
+        }
+      }
+
+      currentResult = { twi: phrase, english, source };
+      englishOutput.textContent = english;
+      phoneticOutput.textContent = phrase;
+      outputSource.textContent = source;
+
+      translateSkeleton.style.display = "none";
+      outputCard.style.display = "block";
+      translateBtn.disabled = false;
+    }
+
+    translateBtn.addEventListener("click", runTranslation);
+    document.getElementById("listenBtn").addEventListener("click", () => speakEnglish(currentResult.english, 1.0));
+    document.getElementById("slowBtn").addEventListener("click", () => speakEnglish(currentResult.english, 0.65));
+
+    document.getElementById("savePhraseBtn").addEventListener("click", () => {
+      if (!currentResult.english || currentResult.english === "Translation not cached yet.") {
+        showToast("Translate a phrase before saving it.");
+        return;
+      }
+      if (savedPhrases.some((p) => fuzzyNorm(p.twi) === fuzzyNorm(currentResult.twi))) {
+        showToast("Already in My Phrases.");
+        return;
+      }
+      savedPhrases.unshift({ twi: currentResult.twi, english: currentResult.english, category: categorySelect.value });
+      localStorage.setItem(STORAGE_KEYS.phrases, JSON.stringify(savedPhrases));
+      translationCache[fuzzyNorm(currentResult.twi)] = currentResult.english;
+      localStorage.setItem(STORAGE_KEYS.cache, JSON.stringify(translationCache));
+      showToast("Saved to My Phrases.");
+    });
+
+    // ---------- TAB 4: MY PHRASES ----------
+    const searchPhrases = document.getElementById("searchPhrases");
+    const phrasesSkeleton = document.getElementById("phrasesSkeleton");
+    const phrasesList = document.getElementById("phrasesList");
+
+    function showPhrasesWithSkeleton() {
+      phrasesList.style.display = "none";
+      phrasesSkeleton.style.display = "block";
+      setTimeout(() => {
+        renderPhrases(searchPhrases.value);
+        phrasesSkeleton.style.display = "none";
+        phrasesList.style.display = "block";
+      }, 220);
+    }
+
+    function renderPhrases(filter = "") {
+      const q = fuzzyNorm(filter);
+      const filtered = savedPhrases.filter(
+        (p) => fuzzyNorm(p.twi).includes(q) || fuzzyNorm(p.english).includes(q) || fuzzyNorm(p.category).includes(q)
+      );
+      if (!filtered.length) {
+        phrasesList.innerHTML = `<div class="empty-state">No matching phrases saved yet.</div>`;
+        return;
+      }
+      const groups = {};
+      filtered.forEach((p) => {
+        const cat = p.category || "Everyday";
+        if (!groups[cat]) groups[cat] = [];
+        groups[cat].push(p);
+      });
+      phrasesList.innerHTML = Object.entries(groups).map(([category, items]) => {
+        const cards = items.map((p) => {
+          const idx = savedPhrases.indexOf(p);
+          return `
+            <div class="phrase-item">
+              <div>
+                <p class="phrase-twi">${escapeHTML(p.twi)}</p>
+                <p class="phrase-en">→ ${escapeHTML(p.english)}</p>
+              </div>
+              <div class="phrase-actions">
+                <button type="button" class="audio-circle" data-speak="${escapeHTML(p.english)}" aria-label="Listen">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                </button>
+                <button type="button" class="icon-btn" data-delete="${idx}" aria-label="Remove phrase">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+                </button>
+              </div>
+            </div>`;
+        }).join("");
+        return `<div class="group-title"><span>${escapeHTML(category)}</span><span>${items.length}</span></div>${cards}`;
+      }).join("");
+
+      phrasesList.querySelectorAll("[data-speak]").forEach((btn) => btn.addEventListener("click", () => speakEnglish(btn.dataset.speak, 1.0)));
+      phrasesList.querySelectorAll("[data-delete]").forEach((btn) => btn.addEventListener("click", () => {
+        savedPhrases.splice(Number(btn.dataset.delete), 1);
+        localStorage.setItem(STORAGE_KEYS.phrases, JSON.stringify(savedPhrases));
+        renderPhrases(searchPhrases.value);
+        showToast("Phrase removed.");
+      }));
+    }
+
+    searchPhrases.addEventListener("input", (e) => renderPhrases(e.target.value));
+
+    // ---------- Settings ----------
+    const settingsModal = document.getElementById("settingsModal");
+    const apiUrlInput = document.getElementById("apiUrlInput");
+
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      apiUrlInput.value = apiBaseUrl;
+      settingsModal.classList.add("open");
+    });
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
+    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); });
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      apiBaseUrl = apiUrlInput.value.trim() || DEFAULT_API_URL;
+      localStorage.setItem(STORAGE_KEYS.apiUrl, apiBaseUrl);
+      settingsModal.classList.remove("open");
+      showToast("Settings saved.");
+    });
+
+    // ---------- Init ----------
+    saveProgress();
+    renderStages();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
