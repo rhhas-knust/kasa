@@ -1,4 +1,4 @@
-const CACHE_NAME = "kasa-shell-v4";
+const CACHE_NAME = "kasa-shell-v5";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -20,7 +20,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== "GET" || url.pathname.includes("/translate")) return;
+  if (event.request.method !== "GET" || url.pathname.includes("/translate") || url.hostname.endsWith(".supabase.co")) return;
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request).catch((error) => {
       // Only page loads fall back to the app shell; model and script downloads must fail as errors.

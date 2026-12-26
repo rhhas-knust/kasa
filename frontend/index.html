@@ -768,7 +768,7 @@
 
         <div id="modelsCard" class="card" style="display:none;">
           <div class="field-label"><span>Use without internet</span></div>
-          <p class="helper-text">Download once, then translate and speak Twi on this phone. Wi-Fi is best. Your words and voice stay on your device.</p>
+          <p class="helper-text">Download once, then translate and speak Twi on this phone. Wi-Fi is best. Your voice never leaves your device.</p>
           <div id="modelsList"></div>
         </div>
 
@@ -802,6 +802,13 @@
             </select>
             <button type="button" id="savePhraseBtn" class="btn btn-outline" style="flex:1;">Save to Phrases</button>
           </div>
+          <button type="button" id="suggestBtn" class="btn btn-soft btn-block" style="margin-top:12px;" aria-expanded="false" aria-controls="suggestForm">Suggest a better translation</button>
+          <form id="suggestForm" style="display:none;margin-top:12px;">
+            <label for="suggestInput" class="field-label" style="margin-bottom:6px;">Your translation</label>
+            <textarea id="suggestInput" class="twi-input" rows="2" maxlength="1000" required></textarea>
+            <p class="helper-text" style="margin-top:8px;">This sends the original sentence and your translation to the Kasa team, who may use them to improve the translator. Please leave out names and private details.</p>
+            <button type="submit" id="suggestSendBtn" class="btn btn-primary btn-block">Send suggestion</button>
+          </form>
         </div>
       </section>
 
@@ -842,10 +849,26 @@
     <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="modal-sheet">
         <div class="modal-header">
-          <h3 id="settingsTitle" class="modal-title">Connection Settings</h3>
+          <h3 id="settingsTitle" class="modal-title">Settings</h3>
           <button type="button" id="closeSettingsBtn" class="icon-btn" aria-label="Close">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
+        </div>
+        <div class="field-label" style="margin-bottom:6px;">Account</div>
+        <div id="signedOutBox">
+          <p class="helper-text">Sign in to keep your progress and saved phrases when you change phones. Kasa works without an account too.</p>
+          <form id="emailForm">
+            <input type="email" id="emailInput" class="text-input" placeholder="you@example.com" aria-label="Email address" autocomplete="email" required />
+            <button type="submit" id="emailBtn" class="btn btn-outline btn-block" style="margin-bottom:20px;">Email me a code</button>
+          </form>
+          <form id="codeForm" style="display:none;">
+            <input type="text" id="codeInput" class="text-input" placeholder="Code from the email" aria-label="Code from the email" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,12}" required />
+            <button type="submit" id="codeBtn" class="btn btn-primary btn-block" style="margin-bottom:20px;">Sign in</button>
+          </form>
+        </div>
+        <div id="signedInBox" style="display:none;">
+          <p class="helper-text"><strong id="accountEmail"></strong><br><span id="syncStatus" aria-live="polite"></span></p>
+          <button type="button" id="signOutBtn" class="btn btn-outline btn-block" style="margin-bottom:20px;">Sign out</button>
         </div>
         <label for="apiUrlInput" class="field-label" style="margin-bottom:6px;">Backend API URL</label>
         <input type="url" id="apiUrlInput" class="text-input" placeholder="http://localhost:8000" />
@@ -864,7 +887,9 @@
       phrases: "kasa_v3_saved_phrases",
       cache: "kasa_v3_translation_cache",
       apiUrl: "kasa_v3_api_url",
-      progress: "kasa_v3_progress"
+      progress: "kasa_v3_progress",
+      phraseChanges: "kasa_v3_phrase_changes",
+      owner: "kasa_v3_owner"
     };
 
     const DEFAULT_API_URL = "http://localhost:8000";
@@ -1355,6 +1380,7 @@
         if (!progress.completedLessons.includes(activeLesson.id)) {
           progress.completedLessons.push(activeLesson.id);
           saveProgress();
+          queueSync();
         }
         showToast("Lesson completed!");
         renderStages();
@@ -1441,6 +1467,7 @@
               if (!progress.completedStories.includes(activeStory.id)) {
                 progress.completedStories.push(activeStory.id);
                 saveProgress();
+                queueSync();
               }
             }
           } else {
@@ -1617,6 +1644,7 @@
       };
 
       outputSource.textContent = sourceLabel;
+      toggleSuggestForm(false);
       applyDirectionUI();
 
       translateSkeleton.style.display = "none";
@@ -1639,6 +1667,7 @@
       }
       savedPhrases.unshift({ twi: currentResult.twi, english: currentResult.english, category: categorySelect.value });
       localStorage.setItem(STORAGE_KEYS.phrases, JSON.stringify(savedPhrases));
+      recordPhraseChange(savedPhrases[0], false);
       ensureCacheBuckets();
       translationCache["tw-en"][fuzzyNorm(currentResult.twi)] = currentResult.english;
       translationCache["en-tw"][fuzzyNorm(currentResult.english)] = currentResult.twi;
@@ -1700,8 +1729,9 @@
 
       phrasesList.querySelectorAll("[data-speak]").forEach((btn) => btn.addEventListener("click", () => speakEnglish(btn.dataset.speak, 1.0)));
       phrasesList.querySelectorAll("[data-delete]").forEach((btn) => btn.addEventListener("click", () => {
-        savedPhrases.splice(Number(btn.dataset.delete), 1);
+        const [removed] = savedPhrases.splice(Number(btn.dataset.delete), 1);
         localStorage.setItem(STORAGE_KEYS.phrases, JSON.stringify(savedPhrases));
+        recordPhraseChange(removed, true);
         renderPhrases(searchPhrases.value);
         showToast("Phrase removed.");
       }));
@@ -1875,6 +1905,247 @@
       twiMicBtn.disabled = false;
     });
 
+    // ---------- Account and sync ----------
+    // Kasa always saves on the phone first. When signed in, changes are also copied to Supabase.
+    // The publishable key is meant to be public; row level security protects each learner's data.
+    const SUPABASE_URL = "https://rojprubjwfbrauembuwx.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_2Z34QpTlcmxMKl4hCM02bg_Tb5WHgRh";
+    const SESSION_KEY = "kasa_v3_session";
+    let accountClient = null;
+    let currentUser = null;
+    let syncTimer = null;
+    let syncRunning = null;
+
+    function getAccountClient() {
+      if (!accountClient) {
+        accountClient = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "vendor/supabase.js";
+          script.onload = resolve;
+          script.onerror = () => { script.remove(); reject(new Error("Could not load the account library.")); };
+          document.head.appendChild(script);
+        }).then(() => {
+          const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storageKey: SESSION_KEY } });
+          client.auth.onAuthStateChange((_event, session) => {
+            const changed = (session && session.user.id) !== (currentUser && currentUser.id);
+            currentUser = session ? session.user : null;
+            renderAccount();
+            if (changed && currentUser) queueSync();
+          });
+          return client;
+        });
+        accountClient.catch(() => { accountClient = null; });
+      }
+      return accountClient;
+    }
+
+    function renderAccount() {
+      document.getElementById("signedOutBox").style.display = currentUser ? "none" : "block";
+      document.getElementById("signedInBox").style.display = currentUser ? "block" : "none";
+      document.getElementById("accountEmail").textContent = currentUser ? currentUser.email : "";
+    }
+
+    function setSyncStatus(text) {
+      document.getElementById("syncStatus").textContent = text;
+    }
+
+    // Remembers phrase edits until they reach the account, so deletions made offline are not undone.
+    function recordPhraseChange(phrase, deleted) {
+      const changes = loadJSON(STORAGE_KEYS.phraseChanges, {});
+      changes[phrase.twi] = { twi: phrase.twi, english: phrase.english, category: phrase.category, deleted };
+      localStorage.setItem(STORAGE_KEYS.phraseChanges, JSON.stringify(changes));
+      queueSync();
+    }
+
+    function queueSync() {
+      if (!currentUser) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(syncNow, 800);
+    }
+
+    async function syncNow() {
+      clearTimeout(syncTimer);
+      while (syncRunning) await syncRunning;
+      if (!currentUser) return true;
+      syncRunning = runSync().then(
+        () => { setSyncStatus("Your progress is backed up."); return true; },
+        (error) => { console.error(error); setSyncStatus("Not backed up yet. Kasa will try again when you are online."); return false; }
+      );
+      const ok = await syncRunning;
+      syncRunning = null;
+      return ok;
+    }
+
+    async function runSync() {
+      const client = await getAccountClient();
+      const check = ({ data, error }) => { if (error) throw error; return data; };
+      const userId = currentUser.id;
+
+      // A different learner signed in on this phone: start from their data, not the last learner's.
+      const owner = localStorage.getItem(STORAGE_KEYS.owner);
+      if (owner && owner !== userId) {
+        progress = { completedLessons: [], completedStories: [] };
+        savedPhrases = [...STARTER_PHRASES];
+        localStorage.removeItem(STORAGE_KEYS.phraseChanges);
+        saveProgress();
+        localStorage.setItem(STORAGE_KEYS.phrases, JSON.stringify(savedPhrases));
+      }
+      localStorage.setItem(STORAGE_KEYS.owner, userId);
+
+      const sent = loadJSON(STORAGE_KEYS.phraseChanges, {});
+      const changes = Object.values(sent);
+      if (changes.length) check(await client.from("saved_phrases").upsert(changes));
+      const untouched = savedPhrases
+        .filter((p) => !sent[p.twi])
+        .map((p) => ({ twi: p.twi, english: p.english, category: p.category }));
+      if (untouched.length) check(await client.from("saved_phrases").upsert(untouched, { ignoreDuplicates: true }));
+      const done = [
+        ...progress.completedLessons.map((id) => ({ item_type: "lesson", item_id: id })),
+        ...progress.completedStories.map((id) => ({ item_type: "story", item_id: id }))
+      ];
+      if (done.length) check(await client.from("completions").upsert(done, { ignoreDuplicates: true }));
+
+      const remoteDone = check(await client.from("completions").select("item_type, item_id"));
+      const remotePhrases = check(await client.from("saved_phrases").select("twi, english, category, deleted").order("created_at"));
+
+      // Forget only the changes that were sent; newer ones wait for the next sync.
+      const waiting = loadJSON(STORAGE_KEYS.phraseChanges, {});
+      for (const twi of Object.keys(sent)) {
+        if (JSON.stringify(waiting[twi]) === JSON.stringify(sent[twi])) delete waiting[twi];
+      }
+      localStorage.setItem(STORAGE_KEYS.phraseChanges, JSON.stringify(waiting));
+
+      const merge = (local, type) => [...new Set([...local, ...remoteDone.filter((r) => r.item_type === type).map((r) => r.item_id)])];
+      progress = {
+        completedLessons: merge(progress.completedLessons, "lesson"),
+        completedStories: merge(progress.completedStories, "story")
+      };
+      for (const { deleted, ...phrase } of remotePhrases) {
+        if (waiting[phrase.twi]) continue;
+        const at = savedPhrases.findIndex((p) => p.twi === phrase.twi);
+        if (deleted && at >= 0) savedPhrases.splice(at, 1);
+        else if (!deleted && at >= 0) savedPhrases[at] = phrase;
+        else if (!deleted) savedPhrases.unshift(phrase);
+      }
+      localStorage.setItem(STORAGE_KEYS.phrases, JSON.stringify(savedPhrases));
+      saveProgress();
+      renderStages();
+      renderPhrases(searchPhrases.value);
+    }
+
+    document.getElementById("emailForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("emailBtn");
+      btn.disabled = true;
+      try {
+        const client = await getAccountClient();
+        const { error } = await client.auth.signInWithOtp({
+          email: document.getElementById("emailInput").value.trim(),
+          options: { emailRedirectTo: location.origin + location.pathname }
+        });
+        if (error) throw error;
+        document.getElementById("codeForm").style.display = "block";
+        btn.textContent = "Send another code";
+        document.getElementById("codeInput").focus();
+        showToast("Check your email for the code.");
+      } catch (error) {
+        console.error(error);
+        showToast(error.status === 429 ? "Too many tries. Wait a little, then try again." : "Could not send the code. Check the email and your connection.");
+      }
+      btn.disabled = false;
+    });
+
+    document.getElementById("codeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("codeBtn");
+      btn.disabled = true;
+      try {
+        const client = await getAccountClient();
+        const { error } = await client.auth.verifyOtp({
+          email: document.getElementById("emailInput").value.trim(),
+          token: document.getElementById("codeInput").value.replace(/\s/g, ""),
+          type: "email"
+        });
+        if (error) throw error;
+        document.getElementById("codeInput").value = "";
+        document.getElementById("codeForm").style.display = "none";
+        showToast("Signed in.");
+      } catch (error) {
+        console.error(error);
+        showToast("That code did not work. Check it or ask for another.");
+      }
+      btn.disabled = false;
+    });
+
+    document.getElementById("signOutBtn").addEventListener("click", async () => {
+      if (!(await syncNow()) && !confirm("Your latest changes are not backed up yet. Sign out anyway?")) return;
+      const client = await getAccountClient();
+      await client.auth.signOut({ scope: "local" });
+      showToast("Signed out. Your data is still on this phone.");
+    });
+
+    window.addEventListener("online", () => {
+      if (localStorage.getItem(SESSION_KEY)) getAccountClient().then(queueSync).catch(() => {});
+    });
+
+    // ---------- Suggest a better translation ----------
+    const suggestBtn = document.getElementById("suggestBtn");
+    const suggestForm = document.getElementById("suggestForm");
+    const suggestInput = document.getElementById("suggestInput");
+
+    function toggleSuggestForm(open) {
+      suggestForm.style.display = open ? "block" : "none";
+      suggestBtn.setAttribute("aria-expanded", String(open));
+    }
+
+    suggestBtn.addEventListener("click", () => {
+      const open = suggestForm.style.display === "none";
+      toggleSuggestForm(open);
+      if (!open) return;
+      const output = currentResult.direction === "tw-en" ? currentResult.english : currentResult.twi;
+      suggestInput.value = output.startsWith("Translation not") ? "" : output;
+      suggestInput.focus();
+    });
+
+    suggestForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const isTwEn = currentResult.direction === "tw-en";
+      const source = isTwEn ? currentResult.twi : currentResult.english;
+      const output = isTwEn ? currentResult.english : currentResult.twi;
+      const suggestion = suggestInput.value.trim();
+      if (!suggestion || suggestion === output) {
+        showToast("Change the translation before sending.");
+        return;
+      }
+      if (source.length > 1000) {
+        showToast("That text is too long. Try one sentence.");
+        return;
+      }
+      if (!navigator.onLine) {
+        showToast("Connect to the internet to send this.");
+        return;
+      }
+      const btn = document.getElementById("suggestSendBtn");
+      btn.disabled = true;
+      try {
+        const client = await getAccountClient();
+        const fromModel = ["On this device", "Live model"].includes(currentResult.source);
+        const { error } = await client.from("translation_suggestions").insert({
+          direction: currentResult.direction,
+          source_text: source,
+          model_output: fromModel ? output.slice(0, 2000) : null,
+          suggested_text: suggestion
+        });
+        if (error) throw error;
+        toggleSuggestForm(false);
+        showToast("Medaase! Your suggestion was sent.");
+      } catch (error) {
+        console.error(error);
+        showToast("Could not send it. Please try again.");
+      }
+      btn.disabled = false;
+    });
+
     // ---------- Settings ----------
     const settingsModal = document.getElementById("settingsModal");
     const apiUrlInput = document.getElementById("apiUrlInput");
@@ -1897,6 +2168,10 @@
     renderStages();
     applyDirectionUI();
     refreshModels().catch(() => {});
+    renderAccount();
+    if (localStorage.getItem(SESSION_KEY) || /access_token=/.test(location.hash)) {
+      getAccountClient().catch(() => {});
+    }
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
