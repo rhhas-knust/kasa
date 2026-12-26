@@ -1,4 +1,4 @@
-const CACHE_NAME = "kasa-shell-v6";
+const CACHE_NAME = "kasa-shell-v7";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
