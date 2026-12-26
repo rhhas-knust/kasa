@@ -768,7 +768,7 @@
 
         <div id="modelsCard" class="card" style="display:none;">
           <div class="field-label"><span>Use without internet</span></div>
-          <p class="helper-text">Download once, then translate and speak Twi on this phone. Wi-Fi is best. Your voice never leaves your device.</p>
+          <p class="helper-text">Download once, then translate and speak Twi on this phone. Wi-Fi is best. The Twi you speak here is turned into text on your device.</p>
           <div id="modelsList"></div>
         </div>
 
@@ -806,7 +806,7 @@
           <form id="suggestForm" style="display:none;margin-top:12px;">
             <label for="suggestInput" class="field-label" style="margin-bottom:6px;">Your translation</label>
             <textarea id="suggestInput" class="twi-input" rows="2" maxlength="1000" required></textarea>
-            <p class="helper-text" style="margin-top:8px;">This sends the original sentence and your translation to the Kasa team, who may use them to improve the translator. Please leave out names and private details.</p>
+            <p class="helper-text" style="margin-top:8px;">This sends the original sentence and your translation to the Kasa team, who may use them to improve the translator. Please leave out names and private details. <a href="privacy.html">Privacy</a></p>
             <button type="submit" id="suggestSendBtn" class="btn btn-primary btn-block">Send suggestion</button>
           </form>
         </div>
@@ -865,7 +865,8 @@
         </div>
         <div id="signedInBox" style="display:none;">
           <p class="helper-text"><strong id="accountEmail"></strong><br><span id="syncStatus" aria-live="polite"></span></p>
-          <button type="button" id="signOutBtn" class="btn btn-outline btn-block" style="margin-bottom:20px;">Sign out</button>
+          <button type="button" id="signOutBtn" class="btn btn-outline btn-block" style="margin-bottom:10px;">Sign out</button>
+          <button type="button" id="deleteAccountBtn" class="btn btn-block" style="margin-bottom:20px;background:none;color:var(--accent-dark);">Delete my account</button>
         </div>
         <label for="apiUrlInput" class="field-label" style="margin-bottom:6px;">Translation server (optional)</label>
         <input type="url" id="apiUrlInput" class="text-input" placeholder="https://" />
@@ -873,6 +874,7 @@
           Most people can leave this empty. Add an address only if you run your own Kasa translation server.
         </p>
         <button type="button" id="saveSettingsBtn" class="btn btn-primary btn-block">Save settings</button>
+        <p class="helper-text" style="margin:14px 0 0;text-align:center;"><a href="privacy.html" style="color:var(--accent-dark);display:inline-block;padding:10px;">Privacy</a></p>
       </div>
     </div>
 
@@ -2082,6 +2084,28 @@
       await client.auth.signOut({ scope: "local" });
       showToast("Signed out. Your data is still on this phone.");
       checkSignIn();
+    });
+
+    document.getElementById("deleteAccountBtn").addEventListener("click", async () => {
+      if (!confirm(`Delete the account for ${currentUser.email}? Your backed-up progress and phrases will be removed for good. What is on this phone will stay.`)) return;
+      const btn = document.getElementById("deleteAccountBtn");
+      btn.disabled = true;
+      try {
+        clearTimeout(syncTimer);
+        while (syncRunning) await syncRunning;
+        const client = await getAccountClient();
+        const { error } = await client.rpc("delete_my_account");
+        if (error) throw error;
+        localStorage.removeItem(STORAGE_KEYS.owner);
+        localStorage.removeItem(STORAGE_KEYS.phraseChanges);
+        await client.auth.signOut({ scope: "local" });
+        showToast("Your account was deleted.");
+        checkSignIn();
+      } catch (error) {
+        console.error(error);
+        showToast("Could not delete the account. Check your connection and try again.");
+      }
+      btn.disabled = false;
     });
 
     window.addEventListener("online", () => {
