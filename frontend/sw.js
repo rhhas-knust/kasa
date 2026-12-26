@@ -1,9 +1,10 @@
-const CACHE_NAME = "kasa-shell-v7";
+const CACHE_NAME = "kasa-shell-v8";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./model-worker.js"
+  "./model-worker.js",
+  "./privacy.html"
 ];
 
 self.addEventListener("install", (event) => {
