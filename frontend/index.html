@@ -870,10 +870,10 @@
           <p class="helper-text"><strong id="accountEmail"></strong><br><span id="syncStatus" aria-live="polite"></span></p>
           <button type="button" id="signOutBtn" class="btn btn-outline btn-block" style="margin-bottom:20px;">Sign out</button>
         </div>
-        <label for="apiUrlInput" class="field-label" style="margin-bottom:6px;">Backend API URL</label>
-        <input type="url" id="apiUrlInput" class="text-input" placeholder="http://localhost:8000" />
+        <label for="apiUrlInput" class="field-label" style="margin-bottom:6px;">Translation server (optional)</label>
+        <input type="url" id="apiUrlInput" class="text-input" placeholder="https://" />
         <p class="helper-text">
-          Connects to the FastAPI server running your Twi ⇄ English backend. Stages, stories, read-aloud practice, and offline phrase lookups remain usable without internet.
+          Most people can leave this empty. Add an address only if you run your own Kasa translation server.
         </p>
         <button type="button" id="saveSettingsBtn" class="btn btn-primary btn-block">Save settings</button>
       </div>
@@ -891,8 +891,6 @@
       phraseChanges: "kasa_v3_phrase_changes",
       owner: "kasa_v3_owner"
     };
-
-    const DEFAULT_API_URL = "http://localhost:8000";
 
     const STARTER_PHRASES = [
       { twi: "Wo ho te sɛn?", english: "How are you?", category: "Greetings" },
@@ -1067,7 +1065,7 @@
     // ---------- State ----------
     let savedPhrases = loadJSON(STORAGE_KEYS.phrases, STARTER_PHRASES);
     let translationCache = loadJSON(STORAGE_KEYS.cache, buildInitialCache(STARTER_PHRASES));
-    let apiBaseUrl = localStorage.getItem(STORAGE_KEYS.apiUrl) || DEFAULT_API_URL;
+    let apiBaseUrl = localStorage.getItem(STORAGE_KEYS.apiUrl) || ""; // empty: no backend
     let progress = loadJSON(STORAGE_KEYS.progress, { completedLessons: [], completedStories: [] });
     let direction = "tw-en"; // "tw-en" or "en-tw"
     let currentResult = { twi: "Wo ho te sɛn?", english: "How are you?", direction: "tw-en", source: "Starter phrase" };
@@ -1626,12 +1624,10 @@
             outputText = direction === "tw-en"
               ? "Translation not cached yet."
               : "Translation not available offline yet.";
-            sourceLabel = direction === "en-tw"
-              ? "Connect an en-tw backend model"
-              : "Offline / backend unavailable";
+            sourceLabel = "No translation yet";
             showToast(direction === "en-tw"
               ? "No English → Twi match found offline."
-              : "Connect to your backend to translate new phrases.");
+              : "Download Twi → English to translate new phrases.");
           }
         }
       }
@@ -2157,7 +2153,7 @@
     document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
     settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.remove("open"); });
     document.getElementById("saveSettingsBtn").addEventListener("click", () => {
-      apiBaseUrl = apiUrlInput.value.trim() || DEFAULT_API_URL;
+      apiBaseUrl = apiUrlInput.value.trim();
       localStorage.setItem(STORAGE_KEYS.apiUrl, apiBaseUrl);
       settingsModal.classList.remove("open");
       showToast("Settings saved.");
