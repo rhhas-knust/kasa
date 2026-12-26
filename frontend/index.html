@@ -406,7 +406,7 @@
       cursor: pointer;
       margin-top: 10px;
     }
-    .mic-btn.listening { background: #234E31; }
+    .mic-btn.listening, .btn.listening { background: #234E31; color: #FFFFFF; }
 
     /* Stories */
     .story-passage { font-size: 18px; line-height: 1.65; color: var(--ink); margin: 8px 0 14px; }
@@ -760,9 +760,16 @@
             <button type="button" class="char-chip" data-char="Ɔ">Ɔ</button>
             <span class="char-hint">Tap to insert</span>
           </div>
+          <button type="button" id="twiMicBtn" class="btn btn-outline btn-block" style="display:none;margin-top:12px;">Speak Twi</button>
           <button type="button" id="translateBtn" class="btn btn-primary btn-block" style="margin-top:12px;">
             Translate to English
           </button>
+        </div>
+
+        <div id="modelsCard" class="card" style="display:none;">
+          <div class="field-label"><span>Use without internet</span></div>
+          <p class="helper-text">Download once, then translate and speak Twi on this phone. Wi-Fi is best. Your words and voice stay on your device.</p>
+          <div id="modelsList"></div>
         </div>
 
         <div id="translateSkeleton" class="card" style="display:none;" aria-hidden="true">
@@ -1044,6 +1051,11 @@
     let activeStory = null;
     let recognition = null;
     let onlineBannerTimer = null;
+    let modelsSupported = false;
+    const ON_DEVICE_MODELS = {
+      "twi-en": { label: "Twi → English", mb: 112, ready: false, busy: false },
+      "twi-asr": { label: "Twi speech", mb: 80, ready: false, busy: false }
+    };
 
     function loadJSON(key, fallback) {
       try {
@@ -1467,6 +1479,7 @@
 
     function applyDirectionUI() {
       const isTwEn = direction === "tw-en";
+      renderModels();
       sourceLangBadge.textContent = isTwEn ? "Twi" : "English";
       targetLangBadge.textContent = isTwEn ? "English" : "Twi";
       inputLangLabel.textContent = isTwEn ? "Twi" : "English";
@@ -1527,15 +1540,29 @@
       let outputText = "";
       let sourceLabel = "";
 
+      if (direction === "tw-en" && ON_DEVICE_MODELS["twi-en"].ready) {
+        // Phrases the learner saved are checked by a person, so an exact match beats the model.
+        const saved = savedPhrases.find((p) => fuzzyNorm(p.twi) === key);
+        if (saved) {
+          outputText = saved.english;
+          sourceLabel = "Saved phrase";
+        } else {
+          try {
+            outputText = await askModel("translate", phrase);
+            sourceLabel = "On this device";
+          } catch {}
+        }
+      }
+
       try {
-        if (navigator.onLine && apiBaseUrl) {
+        if (!outputText && navigator.onLine && apiBaseUrl) {
           const controller = new AbortController();
           const tid = setTimeout(() => controller.abort(), 8000);
           const res = await fetch(`${apiBaseUrl.replace(/\/$/, "")}/translate`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ text: phrase, source_lang: sourceLang, target_lang: targetLang }),
-            signal: tid
+            signal: controller.signal
           });
           clearTimeout(tid);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1682,6 +1709,172 @@
 
     searchPhrases.addEventListener("input", (e) => renderPhrases(e.target.value));
 
+    // ---------- On-device Twi models (trained in the Ketewa repository) ----------
+    const MODEL_HOST = "https://rhhas-knust.github.io/Video-Compressor/web/models/";
+    const MODEL_CACHE = "kasa-models-v1";
+    const MODEL_FILES = ["onnx/encoder_model_quantized.onnx", "onnx/decoder_model_merged_quantized.onnx"];
+    const MAX_RECORDING_MS = 30000;
+    const modelsList = document.getElementById("modelsList");
+    const twiMicBtn = document.getElementById("twiMicBtn");
+    let modelWorker = null;
+    let modelCallId = 0;
+    const modelCalls = new Map();
+    let twiRecorder = null;
+
+    function askModel(action, payload) {
+      if (!modelWorker) {
+        modelWorker = new Worker("model-worker.js", { type: "module" });
+        modelWorker.postMessage({ action: "configure", payload: { host: MODEL_HOST, cache: MODEL_CACHE } });
+        modelWorker.onmessage = ({ data }) => {
+          if (data.progress) {
+            const model = ON_DEVICE_MODELS[data.progress];
+            const label = document.getElementById(`modelStatus-${data.progress}`);
+            if (model.busy && label) label.textContent = `Downloading… ${Math.min(99, Math.floor(data.loaded / (model.mb * 1e4)))}%`;
+            return;
+          }
+          const call = modelCalls.get(data.id);
+          modelCalls.delete(data.id);
+          if (data.error) call.reject(new Error(data.error));
+          else call.resolve(data.result);
+        };
+        modelWorker.onerror = () => stopModelWorker("The model stopped working.");
+      }
+      return new Promise((resolve, reject) => {
+        const id = ++modelCallId;
+        modelCalls.set(id, { resolve, reject });
+        modelWorker.postMessage({ id, action, payload });
+      });
+    }
+
+    function stopModelWorker(reason) {
+      if (modelWorker) modelWorker.terminate();
+      modelWorker = null;
+      modelCalls.forEach((call) => call.reject(new Error(reason)));
+      modelCalls.clear();
+    }
+
+    // The browser may clear saved files, so readiness is read from the cache itself.
+    async function refreshModels() {
+      if (!("caches" in window) || !("Worker" in window)) return;
+      const cache = await caches.open(MODEL_CACHE);
+      for (const [name, model] of Object.entries(ON_DEVICE_MODELS)) {
+        const hits = await Promise.all(MODEL_FILES.map((f) => cache.match(`${MODEL_HOST}${name}/${f}`)));
+        model.ready = hits.every(Boolean);
+      }
+      modelsSupported = true;
+      renderModels();
+    }
+
+    function renderModels() {
+      const isTwEn = direction === "tw-en";
+      document.getElementById("modelsCard").style.display = modelsSupported && isTwEn ? "block" : "none";
+      const canRecord = Boolean(navigator.mediaDevices && window.MediaRecorder);
+      twiMicBtn.style.display = isTwEn && canRecord && ON_DEVICE_MODELS["twi-asr"].ready ? "flex" : "none";
+      // Removing restarts the worker, which would cut off a download in progress.
+      const anyBusy = Object.values(ON_DEVICE_MODELS).some((m) => m.busy);
+      modelsList.innerHTML = Object.entries(ON_DEVICE_MODELS).map(([name, m]) => `
+        <div style="display:flex;align-items:center;gap:12px;margin-top:10px;">
+          <div style="flex:1;">
+            <strong style="font-size:15px;">${m.label}</strong>
+            <div id="modelStatus-${name}" class="helper-text" style="margin:0;" aria-live="polite">${m.busy ? "Starting download…" : m.ready ? "Ready on this device" : `${m.mb} MB`}</div>
+          </div>
+          <button type="button" class="btn btn-outline" style="flex:none;" data-model="${name}" ${m.busy || (m.ready && anyBusy) ? "disabled" : ""} aria-label="${m.ready ? "Remove" : "Download"} ${m.label}">${m.ready ? "Remove" : "Download"}</button>
+        </div>`).join("");
+    }
+
+    modelsList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-model]");
+      if (!btn) return;
+      const name = btn.dataset.model;
+      const model = ON_DEVICE_MODELS[name];
+      if (model.ready) {
+        const cache = await caches.open(MODEL_CACHE);
+        const keys = await cache.keys();
+        await Promise.all(keys.filter((k) => k.url.startsWith(`${MODEL_HOST}${name}/`)).map((k) => cache.delete(k)));
+        stopModelWorker("The model was removed.");
+        await refreshModels();
+        return;
+      }
+      if (!navigator.onLine) {
+        showToast("Connect to the internet to download.");
+        return;
+      }
+      model.busy = true;
+      renderModels();
+      try {
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+        await askModel("load", name);
+        model.busy = false;
+        await refreshModels();
+        showToast(model.ready ? `${model.label} is ready.` : "Not enough space to keep the download.");
+      } catch (error) {
+        console.error(error);
+        model.busy = false;
+        renderModels();
+        showToast("Download failed. Check your connection and try again.");
+      }
+    });
+
+    async function toSpeechSamples(blob) {
+      // The model expects 16 kHz mono.
+      const ctx = new OfflineAudioContext(1, 1, 16000);
+      const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
+      const mono = new OfflineAudioContext(1, Math.ceil(audio.duration * 16000), 16000);
+      const source = mono.createBufferSource();
+      source.buffer = audio;
+      source.connect(mono.destination);
+      source.start();
+      return (await mono.startRendering()).getChannelData(0);
+    }
+
+    async function transcribeTwi(blob) {
+      twiMicBtn.disabled = true;
+      twiMicBtn.textContent = "Writing it down…";
+      try {
+        const text = await askModel("transcribe", await toSpeechSamples(blob));
+        if (text) {
+          sourceInput.value = text;
+          showToast("Check the words, then translate.");
+        } else {
+          showToast("Could not hear clearly. Try again.");
+        }
+      } catch (error) {
+        console.error(error);
+        showToast("Could not hear clearly. Try again.");
+      }
+      twiMicBtn.disabled = false;
+      twiMicBtn.textContent = "Speak Twi";
+    }
+
+    twiMicBtn.addEventListener("click", async () => {
+      if (twiRecorder) {
+        if (twiRecorder.state === "recording") twiRecorder.stop();
+        return;
+      }
+      twiMicBtn.disabled = true;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [];
+        const recorder = new MediaRecorder(stream);
+        const timer = setTimeout(() => recorder.state === "recording" && recorder.stop(), MAX_RECORDING_MS);
+        recorder.ondataavailable = (e) => chunks.push(e.data);
+        recorder.onstop = () => {
+          clearTimeout(timer);
+          stream.getTracks().forEach((t) => t.stop());
+          twiRecorder = null;
+          twiMicBtn.classList.remove("listening");
+          transcribeTwi(new Blob(chunks, { type: recorder.mimeType }));
+        };
+        recorder.start();
+        twiRecorder = recorder;
+        twiMicBtn.classList.add("listening");
+        twiMicBtn.textContent = "Listening… tap to stop";
+      } catch {
+        showToast("Allow the microphone to speak Twi.");
+      }
+      twiMicBtn.disabled = false;
+    });
+
     // ---------- Settings ----------
     const settingsModal = document.getElementById("settingsModal");
     const apiUrlInput = document.getElementById("apiUrlInput");
@@ -1703,6 +1896,7 @@
     saveProgress();
     renderStages();
     applyDirectionUI();
+    refreshModels().catch(() => {});
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
