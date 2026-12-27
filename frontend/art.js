@@ -1,7 +1,7 @@
 // Drawings for Kasa: the people learners talk to, and the places along the road.
 // Classic script, loaded after course.js. Everything is plain SVG so it works offline.
 
-// One person for each conversation, in the same order as TALKS (and so one for each level).
+// One person for each conversation, in the same order as TALKS. The first eight are also one for each level.
 const PEOPLE = [
   { name: "Grace", role: "Your neighbour", skin: "#7a4a2e", top: "#1f5fa8", wrap: "#ffb627" },
   { name: "Mr Ofori", role: "Sells tomatoes", skin: "#5d3823", top: "#c9402b" },
@@ -10,7 +10,15 @@ const PEOPLE = [
   { name: "Mr Addo", role: "Hotel manager", skin: "#4e2f1e", top: "#1d2b3a" },
   { name: "Mrs Boateng", role: "The bank", skin: "#6b4029", top: "#2f8f5b", wrap: "#c9402b", glasses: true },
   { name: "Officer Clark", role: "The airport", skin: "#e0b08c", top: "#1d2b3a", hair: "#6a4a2c" },
-  { name: "David", role: "Your landlord", skin: "#c98e66", top: "#8a5a34" }
+  { name: "David", role: "Your landlord", skin: "#c98e66", top: "#8a5a34" },
+  { name: "Auntie Esi", role: "Passes your shop", skin: "#7a4a2e", top: "#c9402b", wrap: "#2c7a7b" },
+  { name: "Kofi", role: "A schoolboy", skin: "#5d3823", top: "#f0b429", child: true },
+  { name: "Ama", role: "A schoolgirl", skin: "#7a4a2e", top: "#1f5fa8", child: true, bunches: true },
+  { name: "Mr Mensah", role: "A customer", skin: "#4e2f1e", top: "#2c7a7b", hair: "#8d8d8d", glasses: true },
+  { name: "Your daughter", role: "Home from school", skin: "#6b4029", top: "#c9402b", child: true, bunches: true },
+  { name: "Your son", role: "At home", skin: "#6b4029", top: "#1f5fa8", child: true },
+  { name: "Miss Asante", role: "The MP's office", skin: "#8a5636", top: "#1d2b3a", bunches: true, glasses: true },
+  { name: "The MP", role: "At a town meeting", skin: "#5d3823", top: "#e8eef4", hair: "#5a5a5a" }
 ];
 
 const LEVEL_PLACES = ["home", "market", "clinic", "phone", "work", "bank", "bus", "home"];
@@ -19,8 +27,9 @@ function personSVG(p) {
   const head = p.wrap
     ? `<path d="M27 47C22 22 38 8 60 8s38 14 33 39C82 34 38 34 27 47z" fill="${p.wrap}"/><path d="M78 14c8-12 24-8 20 4-3 8-14 8-20 4z" fill="${p.wrap}"/>`
     : `<path d="M31 46C27 22 42 14 60 14s33 8 29 32C82 34 38 34 31 46z" fill="${p.hair || "#22160f"}"/>`;
+  const bunches = p.bunches ? `<circle cx="29" cy="25" r="12" fill="#22160f"/><circle cx="91" cy="25" r="12" fill="#22160f"/>` : "";
   const glasses = p.glasses ? '<g fill="none" stroke="#1c1512" stroke-width="2.5"><circle cx="49" cy="52" r="8"/><circle cx="71" cy="52" r="8"/><path d="M57 52h6"/></g>' : "";
-  return `<svg class="person" viewBox="0 0 120 120" aria-hidden="true"><path d="M10 120c2-26 22-36 50-36s48 10 50 36z" fill="${p.top}"/><path d="M50 72h20v16c-4 7-16 7-20 0z" fill="${p.skin}"/><path d="M50 78c6 5 14 5 20 0v4c-6 5-14 5-20 0z" opacity=".18"/><ellipse cx="60" cy="51" rx="29" ry="32" fill="${p.skin}"/><circle cx="49" cy="52" r="3" fill="#1c1512"/><circle cx="71" cy="52" r="3" fill="#1c1512"/><path d="M49 65q11 10 22 0" fill="none" stroke="#1c1512" stroke-width="3" stroke-linecap="round"/>${head}${glasses}</svg>`;
+  return `<svg class="person" viewBox="0 0 120 120" aria-hidden="true"><g${p.child ? ' transform="translate(9 18) scale(.85)"' : ""}>${bunches}<path d="M10 120c2-26 22-36 50-36s48 10 50 36z" fill="${p.top}"/><path d="M50 72h20v16c-4 7-16 7-20 0z" fill="${p.skin}"/><path d="M50 78c6 5 14 5 20 0v4c-6 5-14 5-20 0z" opacity=".18"/><ellipse cx="60" cy="51" rx="29" ry="32" fill="${p.skin}"/><circle cx="49" cy="52" r="3" fill="#1c1512"/><circle cx="71" cy="52" r="3" fill="#1c1512"/><path d="M49 65q11 10 22 0" fill="none" stroke="#1c1512" stroke-width="3" stroke-linecap="round"/>${head}${glasses}</g></svg>`;
 }
 
 const PLACES = {

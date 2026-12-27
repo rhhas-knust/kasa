@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#0F3D2E" />
   <meta name="description" content="Kasa: learn English with short lessons, stories and conversations, and translate between Twi and English." />
   <title>Kasa — Learn English</title>
@@ -48,6 +48,38 @@
             </div>
           </div>
           <div id="lessonCard" class="lesson"></div>
+        </div>
+      </section>
+
+      <!-- WRITE: messages and letters, with a checker -->
+      <section id="screen-write" class="screen" aria-label="Write">
+        <div id="writeListView" class="page"></div>
+        <div id="writePadView" class="write-view" hidden>
+          <div class="player-bar">
+            <div class="in">
+              <button type="button" id="exitWriteBtn" class="round-btn" aria-label="Close">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+              </button>
+              <span class="step-label">Saved on this phone</span>
+              <button type="button" id="clearWritingBtn" class="text-btn">Clear</button>
+            </div>
+          </div>
+          <div class="lesson-body write-body">
+            <h1 id="writeTitle" class="prompt-en"></h1>
+            <p id="writeScene" class="lesson-text"></p>
+            <ul id="writeParts" class="parts"></ul>
+            <div id="writeStarters"></div>
+            <div id="writeExample"></div>
+            <textarea id="writePad" class="write-pad" rows="6" autocapitalize="sentences" spellcheck="true" aria-labelledby="writeTitle" placeholder="Write here"></textarea>
+            <div id="writeResult"></div>
+          </div>
+          <div class="lesson-foot">
+            <div class="btn-row">
+              <button type="button" id="hearWritingBtn" class="btn">Hear it</button>
+              <button type="button" id="shareWritingBtn" class="btn">Send or copy</button>
+            </div>
+            <button type="button" id="checkWritingBtn" class="btn btn-primary btn-block">Check my writing</button>
+          </div>
         </div>
       </section>
 
@@ -181,6 +213,10 @@
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21 10.500 3M16 21 13.500 3M12 6v2M12 12v2M12 18v2"></path></svg>
         Road
       </button>
+      <button type="button" class="nav-btn" data-screen="write">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.500-5L16 4.500l3.500 3.500L9 18.500z"></path></svg>
+        Write
+      </button>
       <button type="button" class="nav-btn" data-screen="speak">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"></path></svg>
         People
@@ -244,7 +280,9 @@
       progress: "kasa_v3_progress",
       phraseChanges: "kasa_v3_phrase_changes",
       owner: "kasa_v3_owner",
-      review: "kasa_v3_review"
+      review: "kasa_v3_review",
+      writing: "kasa_v3_writing",
+      knownWords: "kasa_v3_known_words"
     };
 
     const STARTER_PHRASES = [
@@ -388,6 +426,7 @@
       if (name === "path") renderStages({ scroll: true });
       if (name === "stories") renderStoriesList();
       if (name === "speak") renderSpeak();
+      if (name === "write") renderWrite();
       if (name === "phrases") renderPhrases(searchPhrases.value);
     }
 
@@ -403,7 +442,8 @@
       const steps = stage ? levelSteps(stage) : [];
       const [title, sub] = {
         path: () => (stage ? [stage.title, `${stage.num}. ${steps.filter((s) => s.done).length} of ${steps.length} stops done`] : ["All levels done", "Practise any level again"]),
-        speak: () => ["People", "Practise speaking"],
+        write: () => ["Write", "Messages and letters"],
+        speak: () => ["People", "Practise conversations"],
         stories: () => ["Stories", `${progress.completedStories.length} of ${STORIES.length} read`],
         translate: () => ["Translate", "Twi and English"],
         phrases: () => ["My phrases", "Tap one to hear it"]
@@ -691,6 +731,7 @@
     function startTalk(id, from) {
       const conversation = TALKS.find((t) => t.id === id);
       switchScreen("path");
+      wakeGrammar().catch((error) => console.error(error));
       playSteps({ id: null, talk: id, from, person: PEOPLE[TALKS.indexOf(conversation)], log: [], title: conversation.title, scene: conversation.scene, steps: conversation.steps, keys: [] });
     }
 
@@ -786,7 +827,7 @@
 
     document.getElementById("exitLessonBtn").addEventListener("click", leavePlayer);
 
-    const STEP_LABELS = { tip: "Learn this", choice: "Choose one", listen: "Listen", gap: "Choose the missing word", speak: "Read it aloud", reply: "What do you say?", answer: "Your turn to speak" };
+    const STEP_LABELS = { tip: "Learn this", choice: "Choose one", listen: "Listen", gap: "Choose the missing word", speak: "Read it aloud", reply: "What do you say?", answer: "Your turn" };
 
     function listenRow() {
       return `
@@ -864,7 +905,9 @@
           <div class="option-list">${optionsHTML(step.options)}</div>`,
         answer: () => `
           ${heading(escapeHTML(step.prompt))}
-          <p class="lesson-text">Say your answer aloud. Then compare it with a good answer. Yours can be different.</p>
+          <p class="lesson-text">Type your answer or say it aloud. Then compare it with a good answer. Yours can be different.</p>
+          <textarea id="answerInput" class="text-input" rows="3" autocapitalize="sentences" aria-label="Your answer"></textarea>
+          <p id="fixNote" class="fix-note" hidden></p>
           <button type="button" id="showAnswerBtn" class="btn btn-block">Show a good answer</button>`
       }[step.kind]();
 
@@ -916,6 +959,7 @@
       } else if (step.kind === "answer") {
         document.getElementById("showAnswerBtn").addEventListener("click", (e) => {
           e.currentTarget.hidden = true;
+          showFix(document.getElementById("answerInput").value);
           showSayIt(step.target, "A good answer. Listen, then say it.");
           document.getElementById("stepNextBtn").hidden = false;
         });
@@ -926,7 +970,7 @@
     function renderTalkStep(step, last) {
       const { log, person, scene, steps } = activeLesson;
       document.getElementById("chatCount").textContent = `${person.role}. ${activeStepIdx + 1} of ${steps.length}`;
-      const mic = micHTML();
+      const canSpeak = SpeechRec && navigator.onLine;
       lessonCard.innerHTML = `
         <div class="lesson-body chat">
           <p class="scene-note">${escapeHTML(scene)}</p>
@@ -935,6 +979,7 @@
             <div class="hear"><button type="button" class="text-btn" id="stepHearBtn">${SPEAKER_ICON}Hear it</button><button type="button" class="text-btn" id="stepSlowBtn">Slow</button></div>
           </div>
           <p id="myReply" class="bubble me" hidden></p>
+          <p id="fixNote" class="fix-note" hidden></p>
         </div>
         <div id="lessonFoot" class="lesson-foot">
           <p id="stepFeedback" class="goal" role="status">${escapeHTML(step.goal)}</p>
@@ -943,16 +988,13 @@
             <button type="button" id="modelBtn" class="round-btn" aria-label="Hear the good answer">${SPEAKER_ICON}</button>
           </div>
           <div id="replyArea" class="recorder">
-            ${mic}
-            ${mic.includes("micBtn") ? "" : recorderHTML()}
-            <form id="typeForm" class="type-form" hidden>
-              <input id="typeInput" class="text-input" autocomplete="off" aria-label="Your answer" />
-              <button type="submit" class="btn">Send</button>
+            <form id="typeForm" class="type-form">
+              <textarea id="typeInput" class="text-input" rows="1" autocapitalize="sentences" enterkeyhint="send" placeholder="Type here" aria-label="Your answer"></textarea>
+              ${canSpeak ? `<button type="button" id="micBtn" class="mic-btn small" aria-label="Speak your answer">${icon(MIC, 28)}</button>` : ""}
+              <button type="submit" class="btn btn-primary" aria-label="Send">${icon('<path d="M4 12h15M13 6l6 6-6 6"></path>', 26)}</button>
             </form>
-            <div class="reply-tools">
-              <button type="button" id="showAnswerBtn" class="btn">Help me</button>
-              <button type="button" id="typeBtn" class="btn">Type it</button>
-            </div>
+            <p id="micLabel" class="helper-text center" role="status" hidden></p>
+            <button type="button" id="showAnswerBtn" class="text-btn">Help me</button>
           </div>
           <button type="button" id="stepNextBtn" class="btn btn-primary btn-block" hidden>${last ? "Finish" : "Next"}</button>
         </div>`;
@@ -966,32 +1008,38 @@
         el("stepNextBtn").hidden = false;
         toBottom();
       };
-      const respond = (words) => {
+      const respond = (words, typed) => {
         const good = answersGoal(step.keys, words);
         said = good ? words : "";
         el("myReply").textContent = words;
         el("myReply").hidden = false;
         el("stepFeedback").textContent = good ? `${person.name} understood you.` : "Not quite. Look at this answer, then try again.";
         el("replyArea").hidden = good;
+        el("fixNote").hidden = true;
+        if (typed && good) showFix(words).then(toBottom);
         reveal();
       };
 
       wireListen(step.them);
-      wireRecorder(lessonCard);
-      wireMic(respond);
+      wireMic((heard) => respond(heard, false));
       el("modelBtn").addEventListener("click", () => speakEnglish(step.target, 0.85));
       el("showAnswerBtn").addEventListener("click", reveal);
-      el("typeBtn").addEventListener("click", () => {
-        el("typeForm").hidden = false;
-        el("typeBtn").hidden = true;
-        el("typeInput").focus();
+      const input = el("typeInput");
+      input.addEventListener("input", () => {
+        input.style.height = "auto";
+        input.style.height = `${input.scrollHeight + 4}px`;
+      });
+      input.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+        e.preventDefault();
+        el("typeForm").requestSubmit();
       });
       el("typeForm").addEventListener("submit", (e) => {
         e.preventDefault();
-        const words = el("typeInput").value.trim();
+        const words = input.value.trim();
         if (!words) return;
-        el("typeInput").blur();
-        respond(words);
+        input.blur();
+        respond(words, true);
       });
       el("stepNextBtn").addEventListener("click", () => {
         log.push({ them: step.them, me: said || step.target });
@@ -999,6 +1047,17 @@
       });
       toBottom();
       speakEnglish(step.them, 0.92);
+    }
+
+    // Shows what the learner typed with its mistakes put right, if there are any.
+    async function showFix(typed) {
+      const note = document.getElementById("fixNote");
+      const text = typed.trim();
+      if (!text) return;
+      const better = await correctedText(text);
+      if (!note.isConnected || better === text) return;
+      note.innerHTML = `Write it like this: <b>${escapeHTML(better)}</b>`;
+      note.hidden = false;
     }
 
     function stepSolved(message) {
@@ -1107,6 +1166,7 @@
           session.lang = "en-GB";
           session.interimResults = false;
           micBtn.classList.add("listening");
+          label.hidden = false;
           label.textContent = "Listening…";
           session.onresult = (e) => { if (micBtn.isConnected) onHeard(e.results[0][0].transcript || ""); };
           session.onerror = (e) => {
@@ -1290,14 +1350,14 @@
         note = `You got ${rightFirstTime} of ${questions} right first time. Now try reading it aloud.`;
       } else if (activeLesson.talk) {
         title = `You talked to ${activeLesson.person.name}`;
-        note = "Do it again another day and try to answer without help.";
+        note = "Do it again another day and try to answer without help. Next time, try saying it aloud.";
       } else if (activeLesson.reading) {
         title = "You read the whole story aloud";
         note = "Good speaking practice. Try it again tomorrow and see if it feels easier.";
       }
       const next = nextStep();
       const showNext = next && !from && !(test && !passed);
-      const who = activeLesson.person || PEOPLE[passed && test.opens ? STAGES.indexOf(test.opens) : Math.min(level, PEOPLE.length - 1)];
+      const who = activeLesson.person || PEOPLE[passed && test.opens ? STAGES.indexOf(test.opens) : Math.min(level, STAGES.length - 1)];
       document.body.classList.remove("chatting");
       document.getElementById("chatHead").hidden = true;
       lessonCard.innerHTML = `
@@ -1405,16 +1465,18 @@
     function renderSpeak() {
       peopleView.hidden = false;
       topicView.hidden = true;
-      const suggested = TALKS.find((t) => !progress.completedTalks.includes(t.id));
+      const ordered = TALK_GROUPS.flatMap(([group]) => TALKS.filter((t) => t.group === group));
+      const suggested = ordered.find((t) => !progress.completedTalks.includes(t.id));
       peopleView.innerHTML = `
         <button type="button" id="openTopicBtn" class="question-card">
           <span class="mic-dot">${icon(MIC)}</span>
           <span><small>Talk for one minute</small><strong>${escapeHTML(todaysTopic()[0])}</strong></span>
         </button>
-        <h2 class="list-title">Talk to someone</h2>
+        ${TALK_GROUPS.map(([group, title]) => `
+        <h2 class="list-title">${title}</h2>
         <div class="row-list">
-          ${TALKS.map((t, i) => {
-            const person = PEOPLE[i];
+          ${ordered.filter((t) => t.group === group).map((t) => {
+            const person = PEOPLE[TALKS.indexOf(t)];
             const first = t === suggested;
             return `
               <button type="button" class="row ${first ? "suggested" : ""}" data-talk="${t.id}">
@@ -1423,7 +1485,7 @@
                 ${first ? '<span class="tag">Reply</span>' : progress.completedTalks.includes(t.id) ? doneMark : ""}
               </button>`;
           }).join("")}
-        </div>`;
+        </div>`).join("")}`;
       document.getElementById("openTopicBtn").addEventListener("click", openTopic);
       peopleView.querySelectorAll("[data-talk]").forEach((btn) => btn.addEventListener("click", () => startTalk(btn.dataset.talk, "speak")));
     }
@@ -1442,7 +1504,9 @@
         <div class="push"></div>
         ${canRecord ? recorderHTML() : '<button type="button" id="topicDoneBtn" class="btn btn-block">I did it</button>'}
         <p class="center">${canRecord ? "Only you can hear this. It is gone when you leave this page." : "Say it aloud to yourself or to a friend."}</p>
+        <button type="button" id="writeTopicBtn" class="text-btn">Write about it instead</button>
         <button type="button" id="otherTopicBtn" class="text-btn">Another question</button>`;
+      document.getElementById("writeTopicBtn").addEventListener("click", () => openWriting(topicTask(todaysTopic()), "speak"));
       const say = (kind, message) => {
         const fb = document.getElementById("topicFeedback");
         fb.className = `feedback-box push ${kind}`;
@@ -1659,7 +1723,7 @@
       const filtered = savedPhrases.filter(
         (p) => fuzzyNorm(p.twi).includes(q) || fuzzyNorm(p.english).includes(q) || fuzzyNorm(p.category).includes(q)
       );
-      const units = STAGES
+      const units = [...DAY_PHRASES, ...STAGES]
         .map((s) => ({ title: s.title, phrases: fuzzyNorm(s.title).includes(q) ? s.phrases : s.phrases.filter((p) => fuzzyNorm(p).includes(q)) }))
         .filter((u) => u.phrases.length);
       if (!filtered.length && !units.length) {
@@ -1964,6 +2028,8 @@
         savedPhrases = [...STARTER_PHRASES];
         localStorage.removeItem(STORAGE_KEYS.phraseChanges);
         localStorage.removeItem(STORAGE_KEYS.review);
+        localStorage.removeItem(STORAGE_KEYS.writing);
+        localStorage.removeItem(STORAGE_KEYS.knownWords);
         saveProgress();
         localStorage.setItem(STORAGE_KEYS.phrases, JSON.stringify(savedPhrases));
       }
@@ -2185,5 +2251,6 @@
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
   </script>
+  <script src="write.js"></script>
 </body>
 </html>

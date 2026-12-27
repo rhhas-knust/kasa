@@ -1,7 +1,7 @@
 # Kasa Backend API Contract (v3 — Two-Way Twi ⇄ English)
 
 The Android-first **Kasa v3** frontend (`index.html`) supports:
-- The app itself is `index.html`, with its look in `style.css` and its drawings in `art.js`
+- The app itself is `index.html`, with its look in `style.css` its drawings in `art.js`, and the Write tab in `write.js`. Writing is checked on the device by `grammar-worker.js` (Harper, from jsDelivr) and is never sent or synced
 - English course in `course.js`: units, lessons, stories and word meanings, with read-aloud (`SpeechRecognition` `en-GB`) checks
 - Short English stories with word-tap help and comprehension questions
 - Two-way **Twi ⇄ English** translator toggle with offline fuzzy phrasebook lookup
