@@ -1,7 +1,8 @@
 // Kasa course content. Edit this file to change lessons; index.html holds the app itself.
 //
 // In every list of options the FIRST one is the right answer. The app mixes the order.
-// Each level is a path: its lessons, then its story, then a test made from the lessons.
+// Each level is a path: four lessons, its first two stories, its conversation, and a test made
+// from the lessons. A story belongs to the level named in "stage"; any after the second are extra reading.
 // Keep level, lesson and story ids the same once published: progress is saved under them.
 
 const tip = (title, text, examples) => ({ kind: "tip", title, text, examples });
@@ -15,7 +16,7 @@ const answer = (prompt, target) => ({ kind: "answer", prompt, target });
 
 const STAGES = [
   {
-    id: "u1", story: "story-neighbour", num: "Level 1", title: "Good conversations",
+    id: "u1", num: "Level 1", title: "Good conversations",
     desc: "Meet people, talk about yourself and keep a chat going.",
     phrases: ["Nice to meet you.", "How was your day?", "Sorry, could you say that again?", "Could you speak a little slower, please?", "What does that word mean?", "It was lovely talking to you."],
     lessons: [
@@ -61,7 +62,7 @@ const STAGES = [
     ]
   },
   {
-    id: "u2", story: "story-market", num: "Level 2", title: "Selling and shopping",
+    id: "u2", num: "Level 2", title: "Selling and shopping",
     desc: "Prices, customers, bargaining, change and returns.",
     phrases: ["How can I help you?", "How much is this?", "That's too much for me. Can you reduce it?", "The best price I can give you is forty cedis.", "Here is your change.", "Can I have a receipt, please?"],
     lessons: [
@@ -108,7 +109,7 @@ const STAGES = [
     ]
   },
   {
-    id: "u3", story: "story-medicine", num: "Level 3", title: "Health and the clinic",
+    id: "u3", num: "Level 3", title: "Health and the clinic",
     desc: "Say what is wrong and understand what the doctor says.",
     phrases: ["I don't feel well.", "I have a pain here.", "It started two days ago.", "How often should I take it?", "I'm allergic to this medicine.", "Please call an ambulance."],
     lessons: [
@@ -155,7 +156,7 @@ const STAGES = [
     ]
   },
   {
-    id: "u4", story: "story-clinic", num: "Level 4", title: "Phone calls and appointments",
+    id: "u4", num: "Level 4", title: "Phone calls and appointments",
     desc: "Speak clearly on the phone and make plans.",
     phrases: ["Hello, this is Efua speaking.", "Could I speak to Mr Boateng, please?", "Can I leave a message?", "I'd like to make an appointment.", "Can we change it to Thursday?", "The line is bad. I'll call you back."],
     lessons: [
@@ -202,7 +203,7 @@ const STAGES = [
     ]
   },
   {
-    id: "u5", story: "story-interview", num: "Level 5", title: "Work",
+    id: "u5", num: "Level 5", title: "Work",
     desc: "Talk about your experience and speak well at work.",
     phrases: ["I have five years of experience.", "I'm good with customers.", "When can I start?", "Could you show me how to do it?", "I've finished. What should I do next?", "I'm sorry I'm late."],
     lessons: [
@@ -249,7 +250,7 @@ const STAGES = [
     ]
   },
   {
-    id: "u6", story: "story-caller", num: "Level 6", title: "Bank, forms and officials",
+    id: "u6", num: "Level 6", title: "Bank, forms and officials",
     desc: "Give your details, fill in forms and stay safe.",
     phrases: ["Could you help me with this form?", "Where do I sign?", "How do you spell that?", "Which documents do I need?", "I'd like to speak to someone about my account.", "I never share my PIN."],
     lessons: [
@@ -296,7 +297,7 @@ const STAGES = [
     ]
   },
   {
-    id: "u7", story: "story-bus", num: "Level 7", title: "Getting around",
+    id: "u7", num: "Level 7", title: "Getting around",
     desc: "Directions, buses, the airport and places to stay.",
     phrases: ["How do I get to the station?", "Does this bus go to the hospital?", "Could you tell me when to get off?", "Where do I check in?", "I'm here to visit my family.", "I have a booking."],
     lessons: [
@@ -343,7 +344,7 @@ const STAGES = [
     ]
   },
   {
-    id: "u8", story: "story-heating", num: "Level 8", title: "Living in another country",
+    id: "u8", num: "Level 8", title: "Living in another country",
     desc: "Neighbours, your home, school and feeling settled.",
     phrases: ["I've just moved in.", "The heating isn't working.", "Could someone come and fix it?", "How is my child doing at school?", "Would you like to come in for tea?", "I miss home, but I'm settling in."],
     lessons: [
@@ -439,7 +440,191 @@ const STORIES = [
     questions: [
       { q: "What did Abena say in her message?", options: ["Her name, her address and the problem", "Only her name", "That she wanted to move"] },
       { q: "What did Mrs Evans give her?", options: ["Heaters and blankets", "Jollof rice", "A new flat"] },
-      { q: "Why did Abena take food next door?", options: ["To say thank you", "Her oven was broken", "Mrs Evans was ill"] } ] }
+      { q: "Why did Abena take food next door?", options: ["To say thank you", "Her oven was broken", "Mrs Evans was ill"] } ] },
+  { id: "story-queue", stage: "Level 1", title: "The Long Queue",
+    text: "The queue at the post office was very long. Yaa stood behind an old man with a big hat. “Is it always this busy?” she asked. “Only on Mondays,” he said, and he smiled. They started to talk. His name was Mr Addo, and he was sending a birthday card to his granddaughter. “How old is she?” asked Yaa. “She is six, and she already tells me what to do!” Yaa laughed. She told him about her own children. When it was her turn, she was surprised. Forty minutes had passed, but it felt like ten.",
+    questions: [
+      { q: "Where was Yaa?", options: ["At the post office", "At the bank", "At a party"] },
+      { q: "What was Mr Addo sending?", options: ["A birthday card", "A big hat", "Some money"] },
+      { q: "Why did the time feel short?", options: ["She was talking to someone", "The queue was short", "She fell asleep"] } ] },
+  { id: "story-name", stage: "Level 1", title: "What Is Your Day?",
+    text: "On her first day in the English class, Akua met a woman from Brazil called Maria. “Your name is beautiful. What does it mean?” Maria asked. “I was born on a Wednesday,” said Akua. “In Ghana, many people have a name for the day they were born.” Maria was very interested. “I was born on a Friday,” she said. “Then you are Efua,” said Akua. Maria wrote the name in her book. The next week, she came into class and waved. “Good morning, Akua! It's me, Efua from Brazil!” Everybody laughed, and then everybody wanted to know their day.",
+    questions: [
+      { q: "What day was Akua born?", options: ["Wednesday", "Friday", "Monday"] },
+      { q: "What name did Akua give Maria?", options: ["Efua", "Akua", "Ama"] },
+      { q: "What did the other students want?", options: ["To know the day they were born", "To go to Brazil", "To change class"] } ] },
+  { id: "story-dress", stage: "Level 2", title: "The Blue Dress",
+    text: "Mrs Osei wanted a dress for her daughter's wedding. In the first shop, everything was too expensive. In the second shop, everything was too small. In the third shop, she found a beautiful blue dress, but the zip was broken. “Could you reduce the price?” she asked. The shop assistant looked at the zip. “I can take off thirty per cent,” she said. Mrs Osei bought it. That evening, she took it to her friend, who mended the zip in ten minutes. At the wedding, three people asked her, “Where did you buy that dress?” She smiled and said, “It's a secret.”",
+    questions: [
+      { q: "What was wrong with the blue dress?", options: ["The zip was broken", "It was too small", "It was dirty"] },
+      { q: "Why did the price go down?", options: ["The dress had a problem", "It was the last day", "She knew the shop owner"] },
+      { q: "Who mended the zip?", options: ["Her friend", "Her daughter", "The shop assistant"] } ] },
+  { id: "story-honest", stage: "Level 2", title: "Too Much Change",
+    text: "Kwame bought bread and milk from Auntie Akos's shop. When he got home, he counted his change. She had given him fifty cedis too much. His brother said, “Keep it! She will never know.” Kwame thought about it all through dinner. The next morning, he walked back to the shop. “Auntie, you gave me too much change yesterday,” he said. Auntie Akos sat down. “I looked for that money all night,” she told him. “I thought I had lost it.” She gave him a cold drink. From that day, whenever she needed help in the shop, she called Kwame first.",
+    questions: [
+      { q: "What was the mistake?", options: ["He got too much change", "He bought the wrong bread", "He lost his money"] },
+      { q: "What did his brother want him to do?", options: ["Keep the money", "Give it back", "Buy more milk"] },
+      { q: "What happened after he gave it back?", options: ["She trusted him", "She was angry", "She closed the shop"] } ] },
+  { id: "story-glasses", stage: "Level 3", title: "Grandma's Headache",
+    text: "Grandma had a headache every evening. “I'm just old,” she said. Her grandson was worried, so he took her to the clinic. The nurse asked many questions. “When does it start?” “After I read my Bible,” said Grandma. “Do you wear glasses?” “I have some, but I don't like them.” The nurse smiled and gave her a card with small letters. Grandma could not read the last three lines. “I don't think you need medicine,” said the nurse. “I think you need new glasses.” Now Grandma wears red glasses every day. The headaches have gone, and she says she looks like a film star.",
+    questions: [
+      { q: "When did the headaches start?", options: ["After reading", "After eating", "In the morning"] },
+      { q: "What did Grandma need?", options: ["New glasses", "Medicine", "More sleep"] },
+      { q: "How does she feel about the red glasses?", options: ["She likes them", "She hates them", "She has lost them"] } ] },
+  { id: "story-night", stage: "Level 3", title: "The Night Call",
+    text: "At two in the morning, Esther heard a loud noise. Her neighbour, Mr Lee, had fallen on the stairs. His leg hurt and he could not stand up. Esther was frightened, but she took a deep breath and called for an ambulance. “What has happened?” asked the voice. “My neighbour has fallen. He is awake, but he can't move his leg,” she said. “What is your address?” Esther said it slowly, two times. “Don't move him. Keep him warm.” She put a blanket over him and held his hand. The ambulance came in twelve minutes. “You did everything right,” the driver told her.",
+    questions: [
+      { q: "What happened to Mr Lee?", options: ["He fell on the stairs", "He cut his hand", "He had a fever"] },
+      { q: "What did Esther do with the blanket?", options: ["She kept him warm", "She moved him", "She cleaned the stairs"] },
+      { q: "How did she give the address?", options: ["Slowly, two times", "Very fast", "In a message"] } ] },
+  { id: "story-wrongnumber", stage: "Level 4", title: "The Wrong Number",
+    text: "“Hello, is that Kojo?” said an old voice on the phone. “No, I'm sorry, you have the wrong number,” said Linda. The next day, the phone rang again. “Kojo?” “No, it's Linda again,” she said kindly. The old woman was sad. “My son gave me his new number, but I can't read his writing.” “Could you read the numbers to me?” asked Linda. She listened carefully. “Is the last number a one or a seven?” There was a long silence. “Oh! It's a seven!” That evening, Linda got a message. It said, “Thank you for helping my mother. From Kojo.”",
+    questions: [
+      { q: "Why did the woman call Linda?", options: ["She had the wrong number", "She knew Linda", "She was selling something"] },
+      { q: "What was the mistake?", options: ["A seven looked like a one", "The phone was broken", "Kojo had no phone"] },
+      { q: "Who sent the message at the end?", options: ["Kojo", "The old woman", "Linda's son"] } ] },
+  { id: "story-cake", stage: "Level 4", title: "Thirteen or Thirty",
+    text: "Afia makes cakes for parties. One day, a man called to order small cakes for his office. The line was bad, but she was busy and she wrote quickly. “Thirteen cakes for Friday,” she wrote. On Friday, she took the cakes to his office. The man looked at the box, and then he looked behind her. “Where are the others?” he asked. “I ordered thirty!” Afia went red. She ran home, called her sister, and they baked together for two hours. The party started late, but the cakes were still warm. Now Afia always says, “Let me repeat that to be sure.”",
+    questions: [
+      { q: "How many cakes did the man want?", options: ["30", "13", "3"] },
+      { q: "Who helped Afia?", options: ["Her sister", "The man", "Her mother"] },
+      { q: "What does Afia do now?", options: ["She repeats the order", "She stops taking calls", "She makes more cakes than people order"] } ] },
+  { id: "story-firstday", stage: "Level 5", title: "The First Day",
+    text: "It was Mary's first day at a big kitchen. Everybody moved fast and used words she did not know. “Pass me the colander!” said the cook. Mary looked around. She did not know what a colander was. She was afraid to ask, so she gave him a pan. “No, the thing with holes!” he said. Mary found it. At lunchtime, she took out a small book and wrote “colander” with a little picture. She did the same every day. After a month, a new worker came. “What's a colander?” he whispered. Mary smiled, opened her book, and showed him the picture.",
+    questions: [
+      { q: "Why did Mary give the cook a pan?", options: ["She didn't know the word", "She was angry", "He asked for a pan"] },
+      { q: "What did she write in her book?", options: ["New words", "Her hours", "Prices"] },
+      { q: "What did she do for the new worker?", options: ["She helped him", "She laughed at him", "She gave him her job"] } ] },
+  { id: "story-fridge", stage: "Level 5", title: "The Open Door",
+    text: "Joseph worked in a small restaurant. One night, he went home and forgot to close the fridge. In the morning, all the fish was warm. The boss was not there yet. Joseph could say nothing, or he could blame the fridge. His heart was beating fast. When the boss came in, Joseph said, “I made a mistake. I left the door open last night. I'm very sorry.” The boss was quiet for a long time. “That will cost money,” he said. “But thank you for telling me the truth.” He asked Joseph to put a sign on the fridge: Did you close me?",
+    questions: [
+      { q: "What did Joseph forget to do?", options: ["Close the fridge", "Buy fish", "Lock his house"] },
+      { q: "What did he do in the morning?", options: ["He told the truth", "He said nothing", "He blamed the fridge"] },
+      { q: "Why did they put a sign on the fridge?", options: ["To help people remember", "To sell fish", "To stop people eating"] } ] },
+  { id: "story-form", stage: "Level 6", title: "The Long Form",
+    text: "Comfort needed a new ID card. The form had six pages, and some of the words were very difficult. On page two, it asked for her “spouse”. She had never seen that word. A young man at the next table looked confused too. “Do you know what this means?” she asked him. “No idea,” he said. So they went to the desk together. “It means your husband or wife,” said the woman. “People ask me that every day.” Comfort laughed. She finished the form, and then she helped the young man with page four. Two people with small questions are faster than one person who is afraid to ask.",
+    questions: [
+      { q: "What does “spouse” mean?", options: ["Husband or wife", "Son or daughter", "Friend"] },
+      { q: "Who explained the word?", options: ["The woman at the desk", "The young man", "Comfort's husband"] },
+      { q: "What is the lesson of the story?", options: ["It is good to ask", "Forms are easy", "Do not talk to others"] } ] },
+  { id: "story-prize", stage: "Level 6", title: "You Have Won",
+    text: "Uncle Ben got a message on his phone. “Congratulations! You have won a car. Send two hundred cedis today to receive it.” He was very excited. He told his niece, Naa, and asked her to help him send the money. Naa read the message carefully. “Uncle, did you enter a competition?” “No,” he said. “Then how did you win?” Uncle Ben was silent. “And why must you pay for a prize?” He looked at the message again. “They even spelled my name wrong,” he said. They deleted it together. Then he sent his own message to all his friends: “Be careful. Nobody gives away a free car.”",
+    questions: [
+      { q: "What did the message ask for?", options: ["Money", "His address", "A photo"] },
+      { q: "How did Naa help him?", options: ["She asked good questions", "She sent the money", "She found the car"] },
+      { q: "What did he tell his friends?", options: ["To be careful", "To enter too", "That he won"] } ] },
+  { id: "story-suitcase", stage: "Level 7", title: "The Same Suitcase",
+    text: "Patience waited at the airport for her black suitcase. At last, she saw it, took it, and went to her sister's house. When she opened it, she got a shock. It was full of men's shoes! She called the airport. “I'm afraid I took the wrong suitcase,” she said. “What is the name on the label?” asked the man. “Mr Silva.” “He is standing here now,” said the man. “He has a suitcase full of dried fish.” Patience laughed until she cried. She went back, and they changed the bags. Now her suitcase has a big yellow ribbon on it.",
+    questions: [
+      { q: "What was in the suitcase she opened?", options: ["Men's shoes", "Dried fish", "Books"] },
+      { q: "What was in her own suitcase?", options: ["Dried fish", "Shoes", "A ribbon"] },
+      { q: "Why is there a ribbon on it now?", options: ["So she can find it easily", "It is broken", "It was a gift"] } ] },
+  { id: "story-driver", stage: "Level 7", title: "The Last Bus",
+    text: "It was late, and Sarah was on the last bus. She was tired after work, and she fell asleep. When she woke up, the bus was empty and the lights were off. “Excuse me, where are we?” she called. The driver jumped. “This is the end of the line! I thought everybody had got off.” Sarah's stop was five miles back, and there were no more buses. She felt like crying. The driver looked at his watch. “I'm driving the bus back that way,” he said. “Sit near the front and talk to me, so you don't sleep again.” They talked about food all the way home.",
+    questions: [
+      { q: "Why did Sarah miss her stop?", options: ["She fell asleep", "She was reading", "The bus was too fast"] },
+      { q: "How did she get home?", options: ["The driver took her on the bus", "She walked", "She called a taxi"] },
+      { q: "Why did he ask her to talk?", options: ["So she would stay awake", "He was lost", "He wanted her phone number"] } ] },
+  { id: "story-snow", stage: "Level 8", title: "The First Snow",
+    text: "Dora woke up early and the street was very quiet. She opened the curtains. Everything was white. She had seen snow in films, but never outside her own window. She called her mother in Ghana on video. “Mama, look!” Her mother came close to the screen. “Is it cold?” “Very cold!” “Then why are you outside without a hat?” said her mother. Dora laughed and put on a hat, a scarf and two coats. She picked up some snow and held it near the phone. “Bring me some when you come home,” said her mother. Dora is still thinking about how to do it.",
+    questions: [
+      { q: "What did Dora see?", options: ["Snow", "Rain", "A film"] },
+      { q: "What was her mother worried about?", options: ["Dora had no hat", "The phone was broken", "Dora was late"] },
+      { q: "Why is her mother's last idea funny?", options: ["Snow melts on the way", "Snow is heavy", "Snow costs a lot"] } ] },
+  { id: "story-quiet", stage: "Level 8", title: "The Quiet Girl",
+    text: "Mrs Badu's daughter, Lily, never spoke at her new school. “She understands everything,” said the teacher, “but she is afraid to make mistakes.” That night, Mrs Badu had an idea. “Lily, I need your help,” she said. “My English is not perfect. Will you be my teacher?” Every evening, Lily asked her mother questions, and her mother answered. Sometimes Mrs Badu made mistakes, and they both laughed. One day, the teacher called. Mrs Badu was worried. “Is there a problem?” “A small one,” said the teacher. “Lily talks so much now that I can't finish my lesson!”",
+    questions: [
+      { q: "Why didn't Lily speak at school?", options: ["She was afraid of mistakes", "She was ill", "She didn't understand"] },
+      { q: "How did her mother help her?", options: ["She asked Lily to teach her", "She changed the school", "She gave her sweets"] },
+      { q: "What was the “small problem”?", options: ["Lily talked a lot", "Lily was absent", "Lily was sad"] } ] }
+];
+
+// Conversations, one for each level. "keys" is what a reply should contain: one word or phrase from
+// each list. Write keys without short forms or punctuation ("i am", not "I'm").
+const talk = (id, title, scene, turns) => ({ id, title, scene, steps: turns.map(([them, goal, keys, target]) => ({ kind: "talk", them, goal, keys, target })) });
+
+const TALKS = [
+  talk("talk-1", "A new neighbour", "You meet Grace outside your home.", [
+    ["Hello! I don't think we've met. I'm Grace.", "Say hello and tell her your name.", [["my name", "i am", "call me"]], "Hello Grace. I'm Efua. Nice to meet you."],
+    ["Nice to meet you too. Where are you from?", "Tell her where you are from.", [["from", "born in"]], "I'm from Kumasi, in Ghana."],
+    ["Oh, lovely. And what do you do?", "Tell her your job.", [["i am", "i work", "i sell", "i have", "i look after", "i do", "i cook", "i clean", "i teach"]], "I work in a shop. I sell clothes."],
+    ["That sounds interesting. I'm a nurse.", "Ask her a question about her work.", [["do you", "where", "how", "is it", "are you", "what"]], "Do you like your job?"],
+    ["I love it! Well, I have to go to work now.", "Say it was nice to meet her, and goodbye.", [["nice", "lovely", "good", "pleasure"], ["bye", "goodbye", "see you", "take care", "have a"]], "It was nice to meet you. See you soon. Bye!"]
+  ]),
+  talk("talk-2", "At the market", "You want to buy tomatoes.", [
+    ["Good morning! What would you like?", "Greet the seller and say what you want.", [["tomato", "tomatoes"]], "Good morning. I'd like some tomatoes, please."],
+    ["These are fresh today. Look!", "Ask the price.", [["how much", "price", "cost"]], "They look good. How much are they?"],
+    ["Thirty cedis for one bag.", "Say it is too much. Ask for a lower price.", [["expensive", "too much", "reduce", "lower", "cheaper", "discount", "less", "twenty"]], "That's a bit expensive. Could you reduce it, please?"],
+    ["All right. Two bags for fifty.", "Agree and take two bags.", [["ok", "okay", "yes", "all right", "alright", "good", "fine", "take", "deal"]], "All right, I'll take two bags."],
+    ["Here you are. That's fifty, please.", "You only have a hundred cedi note. Tell the seller and ask for change.", [["hundred", "100", "change"]], "I only have a hundred. Do you have change?"]
+  ]),
+  talk("talk-3", "Seeing the doctor", "You have had a headache since Monday.", [
+    ["Come in and sit down. What seems to be the problem?", "Say what is wrong.", [["headache", "head", "pain", "hurt", "hurts"]], "I have a bad headache."],
+    ["I'm sorry to hear that. How long have you had it?", "Say when it started.", [["since", "for", "ago", "started", "monday"]], "I've had it since Monday."],
+    ["Do you have any other problems?", "Say you feel dizzy and you are not sleeping well.", [["dizzy", "sleep", "sleeping"]], "Yes, I feel dizzy and I'm not sleeping well."],
+    ["Are you taking any medicine at the moment?", "Answer the question. Yes or no, and what.", [["no", "not", "yes", "take", "taking"]], "No, I'm not taking any medicine."],
+    ["Take this medicine twice a day, after food.", "Repeat the instructions to check them.", [["twice", "two times", "two"], ["food", "eat", "eating", "meal", "meals"]], "So I take it twice a day, after food. Is that right?"]
+  ]),
+  talk("talk-4", "Calling the clinic", "You call to make an appointment.", [
+    ["Good morning, Hill Clinic. How can I help you?", "Say you want an appointment.", [["appointment", "see the doctor", "see a doctor"]], "Good morning. I'd like to make an appointment, please."],
+    ["Of course. What's your name, please?", "Give your name.", [["my name", "i am", "it is", "this is"]], "My name is Efua Mensah."],
+    ["Thank you. Can you come today at three?", "Say you can't. Ask for tomorrow.", [["can not", "sorry", "no", "busy", "not"], ["tomorrow"]], "I'm sorry, I can't come today. Do you have anything tomorrow?"],
+    ["Yes. Tomorrow at ten fifteen.", "Repeat the time to check it.", [["ten"], ["fifteen", "quarter"]], "Tomorrow at ten fifteen. Is that right?"],
+    ["That's right. Is there anything else?", "Say no, thank them and say goodbye.", [["thank", "thanks"]], "No, that's all. Thank you for your help. Goodbye."]
+  ]),
+  talk("talk-5", "A job interview", "You want a job in a hotel.", [
+    ["Good morning. Please sit down. Tell me about yourself.", "Say your name and what work you have done.", [["work", "worked", "sold", "sell", "years", "job", "experience", "cooked", "cleaned"]], "Good morning. My name is Efua. I sold food in the market for eight years."],
+    ["What are you good at?", "Say one thing you do well.", [["good", "can", "well", "like"]], "I'm good with customers, and I work hard."],
+    ["Why do you want to work here?", "Give one good reason.", [["because", "want", "like", "love", "would", "learn"]], "I like meeting people, and I want to learn new skills."],
+    ["Do you have any questions for me?", "Ask about the hours or the first day.", [["what", "when", "how", "do", "is", "will", "could"]], "Yes. What are the working hours?"],
+    ["Eight to four, Monday to Friday. Can you start next week?", "Say yes and thank them.", [["yes", "can", "sure", "of course"], ["thank", "thanks"]], "Yes, I can start on Monday. Thank you very much."]
+  ]),
+  talk("talk-6", "A lost bank card", "You call the bank.", [
+    ["Good afternoon. How can I help you?", "Say you have lost your bank card.", [["lost", "lose", "can not find", "missing", "stolen"], ["card"]], "Good afternoon. I have lost my bank card."],
+    ["I'm sorry to hear that. When did you last use it?", "Say when you used it.", [["yesterday", "today", "morning", "ago", "last", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "night", "evening", "afternoon"]], "I used it yesterday afternoon, at the supermarket."],
+    ["Thank you. Would you like me to block the card?", "Say yes. Ask them to block it now.", [["yes", "please", "block"]], "Yes, please block it now."],
+    ["It's blocked. A new card will come in the post.", "Ask how long it will take.", [["how long", "when", "how many days"]], "How long will it take?"],
+    ["About five days. Never tell anyone your PIN.", "Say you understand, and say thank you.", [["thank", "thanks", "understand", "will not", "never"]], "I understand. I never share my PIN. Thank you."]
+  ]),
+  talk("talk-7", "At the airport", "An officer checks your passport.", [
+    ["Good morning. Passport, please.", "Greet the officer and give your passport.", [["here", "morning", "hello", "this is"]], "Good morning. Here it is."],
+    ["What is the purpose of your visit?", "Say why you are travelling.", [["visit", "visiting", "see", "work", "holiday", "family", "study", "wedding"]], "I'm visiting my sister."],
+    ["How long are you staying?", "Say how long.", [["week", "weeks", "month", "months", "day", "days", "year", "until"]], "I'm staying for three weeks."],
+    ["And where will you be staying?", "Say where you will stay.", [["with", "at", "in", "house", "hotel"]], "I'm staying with my sister in London."],
+    ["Thank you. Enjoy your visit.", "Thank the officer and ask where to collect your bags.", [["where"], ["bag", "bags", "suitcase", "luggage", "baggage"]], "Thank you. Where do I collect my bags, please?"]
+  ]),
+  talk("talk-8", "No heating", "You call your landlord.", [
+    ["Hello, David speaking.", "Say who you are and where you live.", [["this is", "i am", "my name", "it is"]], "Hello David. This is Efua, from flat nine."],
+    ["Hi! What can I do for you?", "Say the heating is not working.", [["heating", "heater", "cold"]], "The heating isn't working, and the flat is very cold."],
+    ["Oh dear. When did it stop?", "Say when it stopped.", [["yesterday", "last", "today", "morning", "ago", "since", "night", "evening"]], "It stopped last night."],
+    ["I can send someone on Thursday.", "Say you have small children. Ask for someone sooner.", [["child", "children", "kids", "baby"], ["today", "tomorrow", "sooner", "earlier", "now", "soon", "before"]], "I have small children. Could someone come today, please?"],
+    ["You're right. I'll send someone this afternoon.", "Thank him and say you will be at home.", [["thank", "thanks"], ["home", "here", "in"]], "Thank you very much. I'll be at home all afternoon."]
+  ])
+];
+
+// Questions for "Talk for one minute". Each has a few ways to begin.
+const TOPICS = [
+  ["What did you do yesterday?", ["In the morning, I …", "After that, …", "In the evening, …"]],
+  ["Describe your best friend.", ["Her name is …", "She is …", "We often …"]],
+  ["How do you cook your favourite food?", ["First, you …", "Then, you add …", "It tastes …"]],
+  ["What makes you laugh?", ["I always laugh when …", "One day, …"]],
+  ["Tell the story of a wedding or a party you went to.", ["Last year, I went to …", "There were …", "The best part was …"]],
+  ["What was your school like?", ["My school was …", "My favourite teacher …", "I liked …"]],
+  ["What are you going to do this weekend?", ["On Saturday, I'm going to …", "On Sunday, …"]],
+  ["Describe the place where you grew up.", ["I grew up in …", "There is …", "People there …"]],
+  ["What would you do with a lot of money?", ["First, I would …", "I would give …", "I would never …"]],
+  ["Tell someone how to get from your home to the nearest shop.", ["Go out and turn …", "Go past …", "It is next to …"]],
+  ["What do you do when you feel tired or sad?", ["When I'm tired, I …", "It helps me to …"]],
+  ["Talk about a person who helped you.", ["When I was …", "She helped me to …", "I will never forget …"]],
+  ["Which is better, the city or the village? Why?", ["I think … is better because …", "In the city, …", "But in the village, …"]],
+  ["What is the best gift you ever got?", ["It was a …", "… gave it to me when …", "I loved it because …"]],
+  ["Talk about your work or what you do all day.", ["I start at …", "Most of the time, I …", "The hardest part is …"]],
+  ["What has changed since you were a child?", ["When I was a child, …", "Now, …", "I miss …"]],
+  ["Sell something. Choose an object near you and tell me why I should buy it.", ["This is a …", "It is good for …", "I can give you …"]],
+  ["What are you good at, and how did you learn it?", ["I'm good at …", "I learned it from …", "At first, …"]],
+  ["Describe the weather today, and the weather you like best.", ["Today it is …", "I like it when …"]],
+  ["Talk about a mistake you made and what you learned.", ["Once, I …", "I felt …", "Now I always …"]],
+  ["What do you want to do in the next year?", ["This year, I want to …", "I'm going to …", "I hope …"]]
 ];
 
 // Simple English meanings, shown when a learner taps a word in a story.
@@ -451,5 +636,13 @@ const WORD_HELP = {
   interview: "a meeting where they ask questions before giving a job", practised: "did it many times to get better", mirror: "glass where you see yourself", full: "with no space left", experience: "what you have done and learned before", manager: "the person in charge", breath: "air you take in and let out", customers: "people who buy from you", honestly: "saying what is true", quickly: "fast", start: "begin",
   evening: "the end of the day", madam: "a polite word for a woman", account: "where the bank keeps your money", pin: "your secret number", fix: "make it work again", hurry: "wanting to do it fast", branch: "one office of a bank", quiet: "saying nothing", received: "got", myself: "me, not another person",
   cousin: "the child of your aunt or uncle", station: "a place where trains or buses stop", wrong: "not right", stop: "a place where the bus stops; or, to end", cross: "go to the other side", raining: "water is falling from the sky", late: "after the right time", oven: "a hot box for cooking food",
-  heating: "what keeps a home warm", flat: "a home on one floor of a building", landlord: "the person who owns the home you rent", message: "words you leave for someone", clear: "easy to understand", address: "where you live: the house, street and town", neighbour: "a person who lives near you", heaters: "machines that make a room warm", thick: "not thin", blankets: "warm covers for a bed", engineer: "a person who repairs machines", lunchtime: "the middle of the day, when people eat"
+  heating: "what keeps a home warm", flat: "a home on one floor of a building", landlord: "the person who owns the home you rent", message: "words you leave for someone", clear: "easy to understand", address: "where you live: the house, street and town", neighbour: "a person who lives near you", heaters: "machines that make a room warm", thick: "not thin", blankets: "warm covers for a bed", engineer: "a person who repairs machines", lunchtime: "the middle of the day, when people eat",
+  queue: "a line of people who are waiting", busy: "with many people or a lot to do", granddaughter: "the daughter of your son or daughter", turn: "the time when you can go; or, to change direction", surprised: "feeling that you did not expect it", born: "when you came into the world", mean: "what a word says", interested: "wanting to know more", waved: "moved a hand to say hello",
+  wedding: "the day two people marry", zip: "it opens and closes clothes", broken: "not working", reduce: "make smaller or lower", mended: "made it good again", secret: "something you do not tell people", counted: "checked how many", keep: "not give back", needed: "had to have", lost: "could not find",
+  headache: "a pain in your head", worried: "thinking something bad may happen", glasses: "you wear them to see better", letters: "a, b, c and so on", noise: "a sound", fallen: "gone down to the ground", stairs: "steps inside a building", frightened: "afraid", ambulance: "a car that takes sick people to hospital", awake: "not sleeping", blanket: "a warm cover for a bed", warm: "a little hot",
+  carefully: "slowly, without mistakes", silence: "no sound", writing: "the way you make letters by hand", order: "ask a shop to make or send something", ordered: "asked for", baked: "cooked in an oven", repeat: "say again",
+  colander: "a bowl with holes, to take water out of food", pan: "a metal pot for cooking", holes: "empty spaces you can see through", whispered: "said very quietly", fridge: "a cold box that keeps food fresh", forgot: "did not remember", blame: "say it is somebody's fault", mistake: "something you did wrong", truth: "what really happened", sign: "a notice people can read", boss: "the person you work for", beating: "moving, like a heart",
+  spouse: "a husband or wife", difficult: "not easy", confused: "not able to understand", desk: "a table where someone works", congratulations: "what you say when something good happens to someone", won: "got a prize", prize: "what you get when you win", excited: "very happy about something new", competition: "a game or test that people try to win", deleted: "took it off the phone", careful: "thinking about danger", free: "you do not pay", niece: "the daughter of your brother or sister", spelled: "wrote the letters of",
+  suitcase: "a big bag for travelling", shock: "a sudden bad surprise", label: "a small paper with a name on it", dried: "with the water taken out", ribbon: "a thin, pretty piece of cloth", asleep: "sleeping", empty: "with nobody or nothing inside", miles: "one mile is about 1.6 kilometres", watch: "a small clock on your arm; or, to look at",
+  curtains: "cloth that covers a window", screen: "the part of a phone you look at", scarf: "you wear it around your neck", snow: "soft white ice that falls when it is very cold", afraid: "feeling fear", idea: "a new thought", perfect: "with no mistakes", mistakes: "things you did wrong", problem: "something that is not right"
 };
