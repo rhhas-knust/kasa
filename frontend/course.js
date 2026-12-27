@@ -1,7 +1,8 @@
 // Kasa course content. Edit this file to change lessons; index.html holds the app itself.
 //
 // In every list of options the FIRST one is the right answer. The app mixes the order.
-// Keep lesson and story ids the same once published: progress is saved under them.
+// Each level is a path: its lessons, then its story, then a test made from the lessons.
+// Keep level, lesson and story ids the same once published: progress is saved under them.
 
 const tip = (title, text, examples) => ({ kind: "tip", title, text, examples });
 const choice = (prompt, options, why) => ({ kind: "choice", prompt, options, why });
@@ -14,7 +15,7 @@ const answer = (prompt, target) => ({ kind: "answer", prompt, target });
 
 const STAGES = [
   {
-    id: "u1", num: "Unit 1", title: "Good conversations",
+    id: "u1", story: "story-neighbour", num: "Level 1", title: "Good conversations",
     desc: "Meet people, talk about yourself and keep a chat going.",
     phrases: ["Nice to meet you.", "How was your day?", "Sorry, could you say that again?", "Could you speak a little slower, please?", "What does that word mean?", "It was lovely talking to you."],
     lessons: [
@@ -60,7 +61,7 @@ const STAGES = [
     ]
   },
   {
-    id: "u2", num: "Unit 2", title: "Selling and shopping",
+    id: "u2", story: "story-market", num: "Level 2", title: "Selling and shopping",
     desc: "Prices, customers, bargaining, change and returns.",
     phrases: ["How can I help you?", "How much is this?", "That's too much for me. Can you reduce it?", "The best price I can give you is forty cedis.", "Here is your change.", "Can I have a receipt, please?"],
     lessons: [
@@ -107,7 +108,7 @@ const STAGES = [
     ]
   },
   {
-    id: "u3", num: "Unit 3", title: "Health and the clinic",
+    id: "u3", story: "story-medicine", num: "Level 3", title: "Health and the clinic",
     desc: "Say what is wrong and understand what the doctor says.",
     phrases: ["I don't feel well.", "I have a pain here.", "It started two days ago.", "How often should I take it?", "I'm allergic to this medicine.", "Please call an ambulance."],
     lessons: [
@@ -154,7 +155,7 @@ const STAGES = [
     ]
   },
   {
-    id: "u4", num: "Unit 4", title: "Phone calls and appointments",
+    id: "u4", story: "story-clinic", num: "Level 4", title: "Phone calls and appointments",
     desc: "Speak clearly on the phone and make plans.",
     phrases: ["Hello, this is Efua speaking.", "Could I speak to Mr Boateng, please?", "Can I leave a message?", "I'd like to make an appointment.", "Can we change it to Thursday?", "The line is bad. I'll call you back."],
     lessons: [
@@ -201,7 +202,7 @@ const STAGES = [
     ]
   },
   {
-    id: "u5", num: "Unit 5", title: "Work",
+    id: "u5", story: "story-interview", num: "Level 5", title: "Work",
     desc: "Talk about your experience and speak well at work.",
     phrases: ["I have five years of experience.", "I'm good with customers.", "When can I start?", "Could you show me how to do it?", "I've finished. What should I do next?", "I'm sorry I'm late."],
     lessons: [
@@ -248,7 +249,7 @@ const STAGES = [
     ]
   },
   {
-    id: "u6", num: "Unit 6", title: "Bank, forms and officials",
+    id: "u6", story: "story-caller", num: "Level 6", title: "Bank, forms and officials",
     desc: "Give your details, fill in forms and stay safe.",
     phrases: ["Could you help me with this form?", "Where do I sign?", "How do you spell that?", "Which documents do I need?", "I'd like to speak to someone about my account.", "I never share my PIN."],
     lessons: [
@@ -295,7 +296,7 @@ const STAGES = [
     ]
   },
   {
-    id: "u7", num: "Unit 7", title: "Getting around",
+    id: "u7", story: "story-bus", num: "Level 7", title: "Getting around",
     desc: "Directions, buses, the airport and places to stay.",
     phrases: ["How do I get to the station?", "Does this bus go to the hospital?", "Could you tell me when to get off?", "Where do I check in?", "I'm here to visit my family.", "I have a booking."],
     lessons: [
@@ -342,7 +343,7 @@ const STAGES = [
     ]
   },
   {
-    id: "u8", num: "Unit 8", title: "Living in another country",
+    id: "u8", story: "story-heating", num: "Level 8", title: "Living in another country",
     desc: "Neighbours, your home, school and feeling settled.",
     phrases: ["I've just moved in.", "The heating isn't working.", "Could someone come and fix it?", "How is my child doing at school?", "Would you like to come in for tea?", "I miss home, but I'm settling in."],
     lessons: [
@@ -391,49 +392,49 @@ const STAGES = [
 ];
 
 const STORIES = [
-  { id: "story-neighbour", stage: "Unit 1", title: "The New Neighbour",
+  { id: "story-neighbour", stage: "Level 1", title: "The New Neighbour",
     text: "Efua moved to a new street last week. She did not know anyone, so she felt a little shy. On Sunday she heard a knock at the door. It was a tall woman with a plate of cakes. “Hello, I'm Grace. I live next door,” the woman said. She spoke very fast, and Efua did not understand everything. “Sorry, could you speak a little slower, please?” Efua asked. Grace laughed. “Of course! My children say that too.” They sat outside and talked for an hour. Now Efua has a friend, and she is not shy any more.",
     questions: [
       { q: "Why did Efua feel shy?", options: ["She did not know anyone", "She was ill", "She was late"] },
       { q: "What did Grace bring?", options: ["Cakes", "Flowers", "A chair"] },
       { q: "What did Efua ask Grace to do?", options: ["Speak slower", "Go home", "Speak louder"] } ] },
-  { id: "story-market", stage: "Unit 2", title: "A Trip to the Market",
+  { id: "story-market", stage: "Level 2", title: "A Trip to the Market",
     text: "On Saturday morning, Ama walks to the market to buy fresh tomatoes. She greets the seller with a warm smile and asks for the price. The seller says the bag is twenty cedis, which sounds a little expensive. Ama politely asks if she can get a cheaper price. “If you take two, I'll give you both for thirty,” the seller says. Ama agrees and pays with a fifty cedi note. She counts her change. It is only ten cedis. “Excuse me, I think this is not enough,” she says. The seller looks again and says sorry. She gives Ama ten more, and they both laugh.",
     questions: [
       { q: "When did Ama walk to the market?", options: ["Saturday morning", "Friday night", "Sunday afternoon"] },
       { q: "How much did two bags cost?", options: ["30 cedis", "20 cedis", "40 cedis"] },
       { q: "What was the problem?", options: ["The change was wrong", "The tomatoes were bad", "Ama had no money"] } ] },
-  { id: "story-medicine", stage: "Unit 3", title: "Twice a Day",
+  { id: "story-medicine", stage: "Level 3", title: "Twice a Day",
     text: "Yaw had a bad cough for a week, so his wife took him to the clinic. The doctor listened to his chest and gave him some medicine. “Take one tablet twice a day, after food,” she said. At home, Yaw picked up the box. “She said two tablets, once a day,” he told his wife. His wife was not sure. She did not guess. She called the clinic and asked. “One tablet in the morning and one in the evening,” the nurse explained. “It is always good to ask.” Yaw wrote it on the box. After five days, he felt much better, but he finished all the medicine.",
     questions: [
       { q: "How long did Yaw have a cough before he went to the clinic?", options: ["A week", "A day", "Five days"] },
       { q: "How should he take the medicine?", options: ["One tablet, two times a day", "Two tablets, once a day", "One tablet, once a day"] },
       { q: "What did his wife do when she was not sure?", options: ["She called and asked", "She guessed", "She threw it away"] } ] },
-  { id: "story-clinic", stage: "Unit 4", title: "Calling the Clinic",
+  { id: "story-clinic", stage: "Level 4", title: "Calling the Clinic",
     text: "Akosua picks up her phone to call the local clinic. She wants to book an appointment with the doctor for tomorrow morning. The receptionist speaks quickly, so Akosua says, “Please say that again slowly.” The receptionist repeats the time kindly. “Ten fifteen?” asks Akosua. “No, ten fifty,” says the receptionist. “Five, zero.” Akosua is glad that she checked. She writes it down and repeats it one more time. Then she says, “Thank you for your help,” and ends the call feeling confident.",
     questions: [
       { q: "Who does Akosua want to see at the clinic?", options: ["The doctor", "Her teacher", "The driver"] },
       { q: "What time is the appointment?", options: ["10:50", "10:15", "10:05"] },
       { q: "Why was it good that she checked?", options: ["She heard the wrong time first", "The clinic was closed", "She had the wrong number"] } ] },
-  { id: "story-interview", stage: "Unit 5", title: "The Interview",
+  { id: "story-interview", stage: "Level 5", title: "The Interview",
     text: "Adwoa had an interview at a hotel on Monday. The night before, she practised her answers in front of a mirror. In the morning, the first bus was full, but she had left home early, so she was not late. “Tell me about your experience,” the manager said. Adwoa took a slow breath. “I sold food for eight years. I know how to talk to customers, and I am good with money.” The manager asked about computers. “I haven't used one at work,” Adwoa said honestly, “but I learn quickly.” The manager smiled. Two days later, the phone rang. “When can you start?” said the voice.",
     questions: [
       { q: "How did Adwoa prepare?", options: ["She practised her answers", "She bought a computer", "She called the manager"] },
       { q: "Why was she not late?", options: ["She left home early", "She took a taxi", "The interview was in the afternoon"] },
       { q: "What do we know at the end?", options: ["She got the job", "She did not get the job", "She has another interview"] } ] },
-  { id: "story-caller", stage: "Unit 6", title: "The Clever Answer",
+  { id: "story-caller", stage: "Level 6", title: "The Clever Answer",
     text: "One evening, Auntie Esi's phone rang. “Good evening, madam. I am calling from your bank,” said a man. “There is a problem with your account. Tell me your PIN, and I will fix it now.” His voice was kind, but he was in a hurry. Auntie Esi thought for a moment. A real bank never asks for a PIN. “What is your name, please?” she asked. “And which branch do you work in?” The man was quiet. “I will call the bank myself,” she said, and she put the phone down. The next day, the bank told her that her account was fine. Three of her friends had received the same call.",
     questions: [
       { q: "What did the man want?", options: ["Her PIN", "Her address", "Her friend's number"] },
       { q: "How did she know something was wrong?", options: ["A real bank never asks for a PIN", "He was rude", "He called in the morning"] },
       { q: "Was there a problem with her account?", options: ["No, it was fine", "Yes, money was missing", "Yes, it was closed"] } ] },
-  { id: "story-bus", stage: "Unit 7", title: "The Wrong Bus",
+  { id: "story-bus", stage: "Level 7", title: "The Wrong Bus",
     text: "It was Kofi's first week in London. He wanted to visit his cousin, so he got on the number twelve bus. After thirty minutes, he looked outside. There were no shops, only trees. “Excuse me, does this bus go to the station?” he asked a woman. “Oh no, you're going the wrong way,” she said. “Get off at the next stop, cross the road, and take the same number back.” Kofi thanked her and got off. It was raining. He called his cousin and said, “I'm going to be late. I have seen a lot of London today!” His cousin laughed and put the food back in the oven.",
     questions: [
       { q: "What was Kofi's mistake?", options: ["He went the wrong way", "He forgot his money", "He got off too early"] },
       { q: "What did the woman tell him to do after getting off?", options: ["Cross the road and take the same number back", "Walk to the station", "Call a taxi"] },
       { q: "Why did the cousin put the food back in the oven?", options: ["Kofi was going to be late", "It was not cooked", "He was not hungry"] } ] },
-  { id: "story-heating", stage: "Unit 8", title: "A Cold Weekend",
+  { id: "story-heating", stage: "Level 8", title: "A Cold Weekend",
     text: "On Friday night, the heating in Abena's flat stopped working. It was January, and her children were cold. She called the landlord, but he did not answer, so she left a clear message. She gave her name, her address and the problem. Then she knocked on her neighbour's door. “If you need anything, just ask,” Mrs Evans always said. This time, Abena asked. Mrs Evans gave her two heaters and some thick blankets. On Saturday morning, the landlord called back and sent an engineer. By lunchtime the flat was warm again. That evening, Abena cooked jollof rice and took a big plate next door.",
     questions: [
       { q: "What did Abena say in her message?", options: ["Her name, her address and the problem", "Only her name", "That she wanted to move"] },

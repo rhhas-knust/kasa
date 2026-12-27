@@ -303,30 +303,6 @@
 
     .lesson-list { display: flex; flex-direction: column; gap: 8px; }
 
-    .lesson-btn {
-      width: 100%;
-      min-height: 52px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #FCFBF8;
-      color: var(--ink);
-      font-family: var(--font);
-      font-size: 15px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .lesson-btn:active { background: var(--surface-soft); }
-    .lesson-btn.done { background: var(--ok-bg); border-color: #CFE3D4; color: var(--ok-ink); }
-    .lesson-btn:disabled { cursor: not-allowed; opacity: 0.7; }
-    .lesson-meta { font-size: 12px; font-weight: 600; color: var(--muted); }
-    .lesson-btn.done .lesson-meta { color: var(--ok-ink); }
-
     /* Active Lesson View */
     .back-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
     .progress-track { flex: 1; height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
@@ -371,6 +347,26 @@
     .unit > summary { list-style: none; cursor: pointer; margin-bottom: 0; }
     .unit > summary::-webkit-details-marker { display: none; }
     .unit[open] > summary { margin-bottom: 12px; }
+    .level-now { scroll-margin-top: 74px; margin-bottom: 18px; }
+    .level-banner { background: var(--accent); color: #FFFFFF; border-radius: var(--radius); padding: 14px 16px; }
+    .level-banner .stage-num, .level-banner .stage-desc { color: #FFFFFF; }
+    .level-locked { background: var(--surface-soft); box-shadow: none; }
+    .level-locked .stage-num, .level-locked .stage-title { color: var(--muted); }
+    .jump-btn { flex-shrink: 0; padding: 8px 14px; font-size: 15px; }
+    .path { list-style: none; margin: 0; padding: 20px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .path-step { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 168px; text-align: center; }
+    .path-step:nth-child(4n+2) { transform: translateX(56px); }
+    .path-step:nth-child(4n) { transform: translateX(-56px); }
+    .path-step button { width: 68px; height: 68px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); color: var(--accent-dark); display: grid; place-items: center; cursor: pointer; }
+    .path-step.done button { background: var(--ok-bg); border-color: #CFE3D4; color: var(--ok-ink); }
+    .path-step.next button { width: 80px; height: 80px; background: var(--accent); border-color: var(--accent); color: #FFFFFF; outline: 3px solid var(--accent-soft); outline-offset: 3px; }
+    .path-step.locked button { background: var(--border); color: var(--muted); cursor: default; }
+    .path-label { font-size: 15px; font-weight: 600; line-height: 1.3; }
+    .path-label b { display: block; color: var(--accent-dark); }
+    .path-step.locked .path-label { color: var(--muted); font-weight: 500; }
+    .end-mark { width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-soft); color: var(--muted); }
+    .end-mark.passed { background: var(--ok-bg); color: var(--ok-ink); }
+    .word-tile.wrong:disabled { background: #FBECEA; color: #8A2B1F; }
     .story-card { display: block; width: 100%; text-align: left; font-family: var(--font); color: var(--ink); cursor: pointer; }
     .option-btn:disabled { cursor: default; }
     .option-btn.wrong:disabled { opacity: 0.75; }
@@ -653,7 +649,7 @@
         <h1 class="brand-title">Kasa</h1>
       </div>
       <div class="top-right">
-        <span id="headerPoints" class="streak-pill">0 done</span>
+        <span id="headerPoints" class="streak-pill">Level 1</span>
         <button class="icon-btn" id="openSettingsBtn" aria-label="Settings">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
@@ -672,7 +668,7 @@
       <section id="screen-path" class="screen active" aria-label="Lessons">
         <div id="pathListView">
           <h2 class="section-heading">Your lessons</h2>
-          <p class="section-sub">Follow the lessons in order, or open the unit you need today.</p>
+          <p class="section-sub">Finish each step to open the next one. Pass the test to reach a new level.</p>
           <div id="stagesContainer"></div>
         </div>
 
@@ -726,7 +722,8 @@
           <div class="card">
             <div class="field-label"><span>Quick Questions</span></div>
             <div id="storyQuestions"></div>
-            <div id="storyScoreFeedback" class="feedback-box"></div>
+            <div id="storyScoreFeedback" class="feedback-box" role="status"></div>
+            <button type="button" id="storyDoneBtn" class="btn btn-primary btn-block" style="margin-top:12px;" hidden>Back to lessons</button>
           </div>
         </div>
       </section>
@@ -935,9 +932,8 @@
 
     function saveProgress() {
       localStorage.setItem(STORAGE_KEYS.progress, JSON.stringify(progress));
-      const count = (items, done) => items.filter((item) => done.includes(item.id)).length;
-      const total = count(STAGES.flatMap((s) => s.lessons), progress.completedLessons) + count(STORIES, progress.completedStories);
-      document.getElementById("headerPoints").textContent = `${total} done`;
+      const level = currentLevel();
+      document.getElementById("headerPoints").textContent = level < STAGES.length ? STAGES[level].num : "All levels done";
     }
 
     function buildInitialCache(list) {
@@ -1046,7 +1042,9 @@
     const DAY = 24 * 60 * 60 * 1000;
     const REVIEW_GAPS = [1, 3, 7]; // days until a corrected mistake comes back; after the last one it is learned
     const REVIEW_MAX = 10;
-    let openUnit = null;
+    const TEST_LENGTH = 10;
+    const TEST_PASS = 8;
+    const TESTABLE = ["choice", "listen", "gap", "build", "reply"];
     let wrongThisStep = false;
     let rightFirstTime = 0;
 
@@ -1092,87 +1090,167 @@
       localStorage.setItem(STORAGE_KEYS.review, JSON.stringify(review));
     }
 
-    function nextLesson() {
-      return ALL_LESSONS.find((l) => !progress.completedLessons.includes(l.id));
+    // ---------- Levels ----------
+    // A passed test is saved as a finished lesson with the id "u1-test", so it is backed up like the rest.
+    const testId = (stage) => `${stage.id}-test`;
+    const levelPassed = (stage) => progress.completedLessons.includes(testId(stage));
+
+    // The first level whose test is not passed yet, or STAGES.length when all are.
+    function currentLevel() {
+      const index = STAGES.findIndex((stage) => !levelPassed(stage));
+      return index < 0 ? STAGES.length : index;
     }
 
-    function renderStages() {
+    function levelSteps(stage) {
+      return [
+        ...stage.lessons.map((l) => ({ type: "lesson", id: l.id, title: l.title, done: progress.completedLessons.includes(l.id) })),
+        { type: "story", id: stage.story, title: `Story: ${STORIES.find((s) => s.id === stage.story).title}`, done: progress.completedStories.includes(stage.story) },
+        { type: "test", id: stage.id, title: `${stage.num} test`, done: levelPassed(stage) }
+      ];
+    }
+
+    function nextStep() {
+      const stage = STAGES[currentLevel()];
+      return stage && levelSteps(stage).find((step) => !step.done);
+    }
+
+    function openStep(step) {
+      if (step.type === "lesson") startLesson(step.id);
+      else if (step.type === "test") startTest(STAGES.find((s) => s.id === step.id));
+      else { switchScreen("stories"); openStory(step.id); window.scrollTo(0, 0); }
+    }
+
+    const icon = (paths) => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    const STEP_ICONS = {
+      done: icon('<polyline points="20 6 9 17 4 12"></polyline>'),
+      locked: icon('<rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>'),
+      lesson: icon('<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"></path>'),
+      story: icon('<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"></path>'),
+      test: icon('<path d="M5 21V4"></path><path d="M5 4h13l-3 4.5L18 13H5"></path>')
+    };
+
+    function pathHTML(stage) {
+      const steps = levelSteps(stage);
+      const nextIndex = levelPassed(stage) ? -1 : steps.findIndex((step) => !step.done);
+      return `<ol class="path">${steps.map((step, i) => {
+        const isNext = i === nextIndex;
+        const locked = !step.done && !isNext && !levelPassed(stage);
+        const state = step.done ? "done" : locked ? "locked" : isNext ? "next" : "open";
+        const spoken = { done: "finished", locked: "locked", next: "start here", open: "not finished" }[state];
+        return `
+          <li class="path-step ${state}">
+            <button type="button" data-step="${stage.id}:${i}" aria-disabled="${locked}" aria-label="${escapeHTML(step.title)}, ${spoken}">${STEP_ICONS[step.done ? "done" : locked ? "locked" : step.type]}</button>
+            <span class="path-label">${isNext ? "<b>Start</b>" : ""}${escapeHTML(step.title)}</span>
+          </li>`;
+      }).join("")}</ol>`;
+    }
+
+    // With scroll: true, brings the learner's current level into view.
+    function renderStages({ scroll = false } = {}) {
       pathListView.style.display = "block";
       lessonPlayerView.style.display = "none";
       activeLesson = null;
 
-      const next = nextLesson();
-      const nextUnit = STAGES.find((s) => s.lessons.includes(next));
-      if (openUnit === null) openUnit = (nextUnit || STAGES[0]).id;
-
+      const level = currentLevel();
       const due = dueReviews().length;
       const reviewHTML = due ? `
-        <button type="button" id="reviewBtn" class="btn btn-soft btn-block" style="margin-bottom:14px;">
+        <button type="button" id="reviewBtn" class="btn btn-soft btn-block" style="margin:12px 0 0;">
           Review ${due === 1 ? "1 mistake" : `${Math.min(due, REVIEW_MAX)} mistakes`}
         </button>` : "";
-      const nextHTML = next ? `
-        <div class="card">
-          <div class="stage-num">${progress.completedLessons.length ? "Next lesson" : "Start here"}</div>
-          <h3 class="stage-title">${escapeHTML(next.title)}</h3>
-          <p class="stage-desc" style="margin-bottom:12px;">${escapeHTML(`${nextUnit.num}: ${nextUnit.title}`)}</p>
-          <button type="button" class="btn btn-primary btn-block" data-lesson="${next.id}">Start lesson</button>
-        </div>` : `
-        <div class="card">
-          <h3 class="stage-title">You have finished every lesson</h3>
-          <p class="stage-desc">Well done. Open any lesson to practise it again.</p>
+      const finishedHTML = level < STAGES.length ? "" : `
+        <div class="card" id="currentLevel">
+          <h3 class="stage-title">You have passed every level</h3>
+          <p class="stage-desc">Well done. Open any level to practise it again.</p>
         </div>`;
 
-      stagesContainer.innerHTML = nextHTML + reviewHTML + STAGES.map((stage) => {
-        const doneCount = stage.lessons.filter((l) => progress.completedLessons.includes(l.id)).length;
-        const allDone = doneCount === stage.lessons.length;
-        const lessonsHTML = stage.lessons.map((lesson) => {
-          const done = progress.completedLessons.includes(lesson.id);
-          return `
-            <button type="button" class="lesson-btn ${done ? "done" : ""}" data-lesson="${lesson.id}">
-              <span>${escapeHTML(lesson.title)}</span>
-              <span class="lesson-meta">${done ? "Done" : "Start"}</span>
-            </button>`;
-        }).join("");
-
-        return `
-          <details class="stage-card unit" data-unit="${stage.id}" ${stage.id === openUnit ? "open" : ""}>
-            <summary class="stage-header">
-              <div>
-                <div class="stage-num">${escapeHTML(stage.num)}</div>
-                <h3 class="stage-title">${escapeHTML(stage.title)}</h3>
-                <p class="stage-desc">${escapeHTML(stage.desc)}</p>
-              </div>
-              <span class="badge ${allDone ? "badge-done" : "badge-open"}">${allDone ? "Done" : `${doneCount} of ${stage.lessons.length}`}</span>
-            </summary>
-            <div class="lesson-list">${lessonsHTML}</div>
+      stagesContainer.innerHTML = STAGES.map((stage, i) => {
+        const heading = `
+          <div>
+            <div class="stage-num">${escapeHTML(stage.num)}</div>
+            <h3 class="stage-title">${escapeHTML(stage.title)}</h3>
+            <p class="stage-desc">${escapeHTML(stage.desc)}</p>
+          </div>`;
+        if (i < level) return `
+          <details class="stage-card unit">
+            <summary class="stage-header">${heading}<span class="badge badge-done">Passed</span></summary>
+            ${pathHTML(stage)}
           </details>`;
+        if (i === level) return `
+          <section class="level-now" id="currentLevel" aria-label="${escapeHTML(stage.num)}">
+            <div class="level-banner">${heading}</div>
+            ${reviewHTML}
+            ${pathHTML(stage)}
+          </section>`;
+        return `
+          <div class="stage-card level-locked">
+            <div class="stage-header" style="margin-bottom:0;">${heading}
+              <button type="button" class="btn btn-outline jump-btn" data-jump="${i}" aria-label="Jump to ${escapeHTML(stage.num)}, ${escapeHTML(stage.title)}">Jump</button>
+            </div>
+          </div>`;
       }).join("");
+      if (finishedHTML) stagesContainer.insertAdjacentHTML("afterbegin", finishedHTML + (due ? `<div style="margin-bottom:14px;">${reviewHTML}</div>` : ""));
 
-      stagesContainer.querySelectorAll("[data-lesson]").forEach((btn) => {
-        btn.addEventListener("click", () => startLesson(btn.dataset.lesson));
-      });
-      stagesContainer.querySelectorAll("details").forEach((unit) => {
-        unit.addEventListener("toggle", () => {
-          if (unit.open) {
-            openUnit = unit.dataset.unit;
-            stagesContainer.querySelectorAll("details").forEach((other) => { if (other !== unit) other.open = false; });
-          } else if (openUnit === unit.dataset.unit) openUnit = "";
+      stagesContainer.querySelectorAll("[data-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (btn.getAttribute("aria-disabled") === "true") { showToast("Finish the step before this one first."); return; }
+          const [stageId, index] = btn.dataset.step.split(":");
+          openStep(levelSteps(STAGES.find((s) => s.id === stageId))[Number(index)]);
         });
+      });
+      stagesContainer.querySelectorAll("[data-jump]").forEach((btn) => {
+        btn.addEventListener("click", () => showJump(Number(btn.dataset.jump)));
       });
       const reviewBtn = document.getElementById("reviewBtn");
       if (reviewBtn) reviewBtn.addEventListener("click", startReview);
+      if (scroll) document.getElementById("currentLevel").scrollIntoView({ block: "start" });
     }
 
     function startLesson(lessonId) {
       const lesson = ALL_LESSONS.find((l) => l.id === lessonId);
       if (!lesson) return;
-      openUnit = STAGES.find((s) => s.lessons.includes(lesson)).id;
       playSteps({ id: lesson.id, title: lesson.title, steps: lesson.steps, keys: lesson.steps.map((_, i) => `${lesson.id}#${i}`) });
     }
 
     function startReview() {
       const keys = dueReviews().slice(0, REVIEW_MAX);
       if (keys.length) playSteps({ id: null, title: "Review", steps: keys.map(findStep), keys });
+    }
+
+    // Questions for a test, shared evenly between the levels it covers.
+    function pickQuestions(stages) {
+      const pools = stages.map((stage) => shuffle(stage.lessons.flatMap((lesson) =>
+        lesson.steps.flatMap((step, i) => (TESTABLE.includes(step.kind) ? [`${lesson.id}#${i}`] : [])))));
+      const picked = [];
+      for (let i = 0; picked.length < TEST_LENGTH; i++) picked.push(pools[i % pools.length].pop());
+      return shuffle(picked);
+    }
+
+    // Passing marks the test of every level it covers as done.
+    function startTest(stage) {
+      const keys = pickQuestions([stage]);
+      playSteps({ id: null, title: `${stage.num} test`, steps: keys.map(findStep), keys, test: { covers: [stage], opens: STAGES[STAGES.indexOf(stage) + 1], retry: () => startTest(stage) } });
+    }
+
+    function startJump(target) {
+      const covers = STAGES.slice(currentLevel(), target);
+      const keys = pickQuestions(covers);
+      playSteps({ id: null, title: `Jump to ${STAGES[target].num}`, steps: keys.map(findStep), keys, test: { covers, opens: STAGES[target], retry: () => startJump(target) } });
+    }
+
+    function showJump(target) {
+      const stage = STAGES[target];
+      pathListView.style.display = "none";
+      lessonPlayerView.style.display = "block";
+      activeLesson = { id: null, title: stage.title, steps: [], keys: [] };
+      lessonProgressText.textContent = "";
+      lessonProgressFill.style.width = "0%";
+      lessonCard.innerHTML = `
+        <div class="stage-num">${escapeHTML(stage.num)}</div>
+        <p class="prompt-en">${escapeHTML(stage.title)}</p>
+        <p class="lesson-text">Do you need this level now? Take a short test on the levels before it. Get ${TEST_PASS} of ${TEST_LENGTH} right and it opens. You can go back to the lessons you missed at any time.</p>
+        <button type="button" id="startJumpBtn" class="btn btn-primary btn-block">Start the test</button>`;
+      document.getElementById("startJumpBtn").addEventListener("click", () => startJump(target));
+      window.scrollTo(0, 0);
     }
 
     function playSteps(session) {
@@ -1191,7 +1269,7 @@
 
     document.getElementById("exitLessonBtn").addEventListener("click", () => {
       stopAudio();
-      renderStages();
+      renderStages({ scroll: true });
     });
 
     const STEP_LABELS = { tip: "Learn", choice: "Choose", listen: "Listen", gap: "Fill the space", build: "Build the sentence", speak: "Read aloud", reply: "Reply", answer: "Your turn" };
@@ -1292,7 +1370,7 @@
       } else if (step.kind === "reply") {
         wireListen(step.them);
         speakEnglish(step.them, 0.92);
-        wireOptions(step, () => showSayIt(step.options[0], "Now say your reply aloud."));
+        wireOptions(step, () => { if (!activeLesson.test) showSayIt(step.options[0], "Now say your reply aloud."); });
       } else if (step.kind === "build") {
         wireBuild(step);
       } else if (step.kind === "speak") {
@@ -1323,6 +1401,13 @@
       fb.textContent = message;
     }
 
+    // In a test there is one try: show the right answer and move on.
+    function testMissed(correct) {
+      stepMissed(`The right answer is: ${correct}`);
+      recordStepResult(activeLesson.keys[activeStepIdx], false);
+      document.getElementById("stepNextBtn").hidden = false;
+    }
+
     function wireOptions(step, onRight) {
       const buttons = lessonCard.querySelectorAll("[data-right]");
       buttons.forEach((btn) => btn.addEventListener("click", () => {
@@ -1334,6 +1419,11 @@
         } else {
           btn.classList.add("wrong");
           btn.disabled = true;
+          if (activeLesson.test) {
+            buttons.forEach((b) => { b.disabled = true; if (b.dataset.right === "1") b.classList.add("correct"); });
+            testMissed(step.options[0]);
+            return;
+          }
           stepMissed(step.kind === "listen" ? "Not quite. Listen again and try another one." : "Not quite. Try another one.");
         }
       }));
@@ -1367,6 +1457,10 @@
           checkBtn.hidden = true;
           stepSolved("Yes, that's right.");
           speakEnglish(step.target, 0.92);
+        } else if (activeLesson.test) {
+          built.querySelectorAll("button").forEach((t) => { t.disabled = true; t.classList.add("wrong"); });
+          checkBtn.hidden = true;
+          testMissed(step.target);
         } else {
           stepMissed(`Not quite. Start with “${words[0]}”. Tap a word to move it back.`);
         }
@@ -1484,22 +1578,36 @@
 
     function showLessonEnd() {
       stopAudio();
-      const questions = activeLesson.steps.filter((s) => !["tip", "speak", "answer"].includes(s.kind)).length;
-      const isReview = !activeLesson.id;
-      const next = nextLesson();
+      const { test } = activeLesson;
+      const questions = activeLesson.steps.filter((s) => TESTABLE.includes(s.kind)).length;
       const missed = questions - rightFirstTime;
-      const note = missed === 0 ? "You got every question right first time."
+      const passed = test && rightFirstTime >= TEST_PASS;
+      if (passed) {
+        for (const id of test.covers.map(testId)) if (!progress.completedLessons.includes(id)) progress.completedLessons.push(id);
+        saveProgress();
+        queueSync();
+      }
+
+      let title = activeLesson.id ? "Lesson finished" : "Review finished";
+      let note = missed === 0 ? "You got every question right first time."
         : `You got ${rightFirstTime} of ${questions} right first time. ${missed === 1 ? "The other one is" : "The others are"} in Review.`;
+      if (test) {
+        title = passed ? (test.opens ? `${test.opens.num} is open` : "You finished the course") : "Not yet";
+        note = `You got ${rightFirstTime} of ${questions} right. ${passed ? (test.opens ? `Next: ${test.opens.title}.` : "Well done. That is a lot of work.") : `You need ${TEST_PASS} to pass. The ones you missed are in Review.`}`;
+      }
+      const next = nextStep();
+      const showNext = next && !(test && !passed);
       lessonCard.innerHTML = `
-        <p class="prompt-en">${isReview ? "Review finished" : "Lesson finished"}</p>
-        <p class="lesson-text">${note}</p>
-        ${next ? `<button type="button" id="nextLessonBtn" class="btn btn-primary btn-block" style="margin-top:12px;">Next: ${escapeHTML(next.title)}</button>` : ""}
+        ${test ? `<div class="end-mark ${passed ? "passed" : ""}">${STEP_ICONS[passed ? "done" : "test"]}</div>` : ""}
+        <p class="prompt-en">${escapeHTML(title)}</p>
+        <p class="lesson-text">${escapeHTML(note)}</p>
+        ${showNext ? `<button type="button" id="nextLessonBtn" class="btn btn-primary btn-block" style="margin-top:12px;">Next: ${escapeHTML(next.title)}</button>` : ""}
+        ${test && !passed ? `<button type="button" id="retryTestBtn" class="btn btn-primary btn-block" style="margin-top:12px;">Try again</button>` : ""}
         <button type="button" id="backToPathBtn" class="btn btn-outline btn-block" style="margin-top:10px;">Back to lessons</button>`;
-      if (next) document.getElementById("nextLessonBtn").addEventListener("click", () => startLesson(next.id));
-      document.getElementById("backToPathBtn").addEventListener("click", () => {
-        if (next) openUnit = STAGES.find((s) => s.lessons.includes(next)).id;
-        renderStages();
-      });
+      window.scrollTo(0, 0);
+      if (showNext) document.getElementById("nextLessonBtn").addEventListener("click", () => { activeLesson = null; openStep(next); });
+      if (test && !passed) document.getElementById("retryTestBtn").addEventListener("click", test.retry);
+      document.getElementById("backToPathBtn").addEventListener("click", () => renderStages({ scroll: true }));
     }
 
     // ---------- TAB 2: STORIES ----------
@@ -1558,6 +1666,7 @@
       const qStates = new Array(activeStory.questions.length).fill(false);
       const scoreBox = document.getElementById("storyScoreFeedback");
       scoreBox.className = "feedback-box";
+      document.getElementById("storyDoneBtn").hidden = true;
 
       storyQuestions.innerHTML = activeStory.questions.map((item, qi) => `
         <div style="margin-bottom:14px;">
@@ -1576,7 +1685,8 @@
             qStates[qi] = true;
             if (qStates.every(Boolean)) {
               scoreBox.className = "feedback-box ok";
-              scoreBox.textContent = "All questions answered correctly! Story completed.";
+              scoreBox.textContent = "Well done. You finished this story.";
+              document.getElementById("storyDoneBtn").hidden = false;
               if (!progress.completedStories.includes(activeStory.id)) {
                 progress.completedStories.push(activeStory.id);
                 saveProgress();
@@ -1594,6 +1704,10 @@
     document.getElementById("exitStoryBtn").addEventListener("click", () => {
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       renderStoriesList();
+    });
+    document.getElementById("storyDoneBtn").addEventListener("click", () => {
+      switchScreen("path");
+      renderStages({ scroll: true });
     });
     document.getElementById("wordPopoverListen").addEventListener("click", () => speakEnglish(popoverWord, 0.85));
     document.getElementById("storyListenBtn").addEventListener("click", () => activeStory && speakEnglish(activeStory.text, 0.95));
