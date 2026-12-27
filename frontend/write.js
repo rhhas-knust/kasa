@@ -15,7 +15,7 @@ const words = (map) => Object.keys(map).join("|");
 const bigFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // Names and places, then food and everyday words, that an English dictionary does not know.
-const NAMES = ("kwame kwasi kwadwo kwabena kwaku yaw kofi kwesi akosua adwoa abena akua yaa afia ama esi efua ekua adjoa araba kojo kobina ebo mensah owusu boateng osei asante addo ofori appiah agyemang " +
+const NAMES = ("kwame kwasi kwadwo kwabena kwaku yaw kofi kwesi akosua adwoa abena akua yaa afia ama esi efua ekua adjoa araba mansa kojo kobina ebo mensah owusu boateng osei asante addo ofori appiah agyemang " +
   "accra kumasi tamale takoradi sekondi tema sunyani koforidua ghana").split(" ");
 const LOCAL_WORDS = new Set([...NAMES, ...("nana naa nii maame papa cedi cedis pesewa pesewas ghanaian ghanaians twi fante ewe akwaaba medaase " +
   "waakye kenkey banku fufu kelewele jollof shito gari koko kontomire abenkwan trotro tro momo susu kente mum mums dvla nhis ecg").split(" ")]);
@@ -182,6 +182,7 @@ let writeFrom = "write";
 const FREE_TASK = { id: "free", title: "Your own message", scene: "Write anything: a message, a letter or a post. Kasa checks it, then you send it yourself.", parts: [] };
 
 const topicTask = ([question, starters]) => ({ id: `topic-${TOPICS.findIndex((t) => t[0] === question)}`, title: question, scene: "Write four or five sentences.", parts: [], starters });
+const storyTask = (story) => ({ id: `about-${story.id}`, title: story.title, scene: story.write || "What happened in the story? Tell it in your own words.", parts: [] });
 const loadWriting = () => ({ drafts: {}, done: [], ...loadJSON(STORAGE_KEYS.writing, {}) });
 
 function saveWriting(change) {
