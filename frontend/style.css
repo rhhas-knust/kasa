@@ -292,6 +292,8 @@ body:not(.focus) #screen-path.active { background: var(--field); }
 .reader { flex: 1; width: 100%; max-width: 680px; margin: 0 auto; padding: 18px; }
 .reader h1 { font-size: 30px; line-height: 1.1; font-weight: 800; }
 .story-passage { margin: 10px 0; font-size: 23px; line-height: 1.55; }
+.story-passage p + p { margin-top: 14px; }
+.story-again { white-space: pre-line; }
 .sentence.now { background: var(--gold); border-radius: 6px; box-shadow: 0 0 0 3px var(--gold); }
 .story-word { cursor: pointer; border-radius: 5px; }
 .story-word.picked { background: var(--deep); color: var(--white); }
