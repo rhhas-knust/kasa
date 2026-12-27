@@ -1,7 +1,8 @@
-const CACHE_NAME = "kasa-shell-v8";
+const CACHE_NAME = "kasa-shell-v9";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
+  "./course.js",
   "./manifest.json",
   "./model-worker.js",
   "./privacy.html"

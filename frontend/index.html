@@ -269,11 +269,6 @@
       box-shadow: var(--shadow);
     }
 
-    .stage-card.locked {
-      opacity: 0.65;
-      background: var(--surface-soft);
-    }
-
     .stage-header {
       display: flex;
       align-items: flex-start;
@@ -305,7 +300,6 @@
 
     .badge-done { background: var(--ok-bg); color: var(--ok-ink); }
     .badge-open { background: var(--accent-soft); color: var(--accent); }
-    .badge-locked { background: var(--border); color: var(--muted); }
 
     .lesson-list { display: flex; flex-direction: column; gap: 8px; }
 
@@ -340,17 +334,6 @@
     .progress-label { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
     .prompt-en { font-size: 24px; font-weight: 700; line-height: 1.3; margin: 6px 0 8px; }
 
-    .twi-hint-box {
-      display: none;
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      font-size: 15px;
-      color: var(--ink);
-    }
-    .twi-hint-box.open { display: block; }
 
     .option-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
 
@@ -383,6 +366,25 @@
 
     .feedback-box.ok { display: block; background: var(--ok-bg); color: var(--ok-ink); }
     .feedback-box.warn { display: block; background: var(--warn-bg); color: var(--warn-ink); }
+
+    .lesson-text { font-size: 16px; line-height: 1.5; color: var(--ink); margin: 0 0 12px; }
+    .unit > summary { list-style: none; cursor: pointer; margin-bottom: 0; }
+    .unit > summary::-webkit-details-marker { display: none; }
+    .unit[open] > summary { margin-bottom: 12px; }
+    .story-card { display: block; width: 100%; text-align: left; font-family: var(--font); color: var(--ink); cursor: pointer; }
+    .option-btn:disabled { cursor: default; }
+    .option-btn.wrong:disabled { opacity: 0.75; }
+    .say-btn { display: flex; align-items: center; gap: 10px; }
+    .say-btn svg { color: var(--accent); }
+    .text-btn { background: none; border: none; color: var(--accent-dark); font-family: var(--font); font-size: 15px; font-weight: 600; min-height: var(--tap-min); padding: 0 4px; cursor: pointer; text-decoration: underline; }
+    .gap-space { display: inline-block; min-width: 76px; border-bottom: 3px solid var(--accent); color: var(--accent-dark); text-align: center; }
+    .speech-bubble { font-size: 21px; font-weight: 600; line-height: 1.35; margin: 0; padding: 14px 16px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px 14px 14px 4px; }
+    .tile-area { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; }
+    .tile-area.built { padding: 10px; margin-bottom: 14px; min-height: 72px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); }
+    .word-tile { min-height: var(--tap-min); padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); font-family: var(--font); font-size: 18px; font-weight: 600; cursor: pointer; }
+    .word-tile:disabled { cursor: default; background: var(--ok-bg); color: var(--ok-ink); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    [hidden] { display: none !important; }
 
     /* Read Aloud */
     .speak-target { font-size: 26px; font-weight: 700; line-height: 1.35; text-align: center; margin: 10px 0; }
@@ -667,16 +669,16 @@
 
     <main>
       <!-- TAB 1: STAGED LEARNING PATH -->
-      <section id="screen-path" class="screen active" aria-label="Learning Path">
+      <section id="screen-path" class="screen active" aria-label="Lessons">
         <div id="pathListView">
-          <h2 class="section-heading">Your Path</h2>
-          <p class="section-sub">Learn English step by step. Tap any stage lesson to begin or practise reading aloud.</p>
+          <h2 class="section-heading">Your lessons</h2>
+          <p class="section-sub">Follow the lessons in order, or open the unit you need today.</p>
           <div id="stagesContainer"></div>
         </div>
 
         <div id="lessonPlayerView" style="display:none;">
           <div class="back-row">
-            <button type="button" id="exitLessonBtn" class="icon-btn" aria-label="Back to path">
+            <button type="button" id="exitLessonBtn" class="icon-btn" aria-label="Back to lessons">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
             </button>
             <div class="progress-track">
@@ -693,7 +695,7 @@
       <section id="screen-stories" class="screen" aria-label="Stories">
         <div id="storiesListView">
           <h2 class="section-heading">Stories</h2>
-          <p class="section-sub">Read short English stories, listen aloud, tap words for help, and answer quick questions.</p>
+          <p class="section-sub">Read short English stories, listen aloud, tap a word to see what it means, and answer the questions.</p>
           <div id="storiesList"></div>
         </div>
 
@@ -814,9 +816,9 @@
 
       <!-- TAB 4: MY PHRASES -->
       <section id="screen-phrases" class="screen" aria-label="My Phrases">
-        <h2 class="section-heading">My Phrases</h2>
-        <p class="section-sub">Saved words and sentences stay available offline. Fuzzy search ignores accents.</p>
-        <input type="search" id="searchPhrases" class="search-box" placeholder="Search phrases (e.g. kyew or morning)…" aria-label="Search saved phrases" />
+        <h2 class="section-heading">Phrases</h2>
+        <p class="section-sub">Tap a phrase to hear it. Everything here works without the internet.</p>
+        <input type="search" id="searchPhrases" class="search-box" placeholder="Search, e.g. morning" aria-label="Search phrases" />
         <div id="phrasesSkeleton" style="display:none;" aria-hidden="true">
           <div class="card"><div class="skel-line md"></div><div class="skel-line" style="width:65%;margin-bottom:0;"></div></div>
           <div class="card"><div class="skel-line md"></div><div class="skel-line" style="width:55%;margin-bottom:0;"></div></div>
@@ -829,7 +831,7 @@
     <nav class="bottom-nav" aria-label="Primary navigation">
       <button type="button" class="nav-btn active" data-screen="path" aria-current="page">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg>
-        Path
+        Lessons
       </button>
       <button type="button" class="nav-btn" data-screen="stories">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
@@ -881,6 +883,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </div>
 
+  <script src="course.js"></script>
   <script>
     const STORAGE_KEYS = {
       phrases: "kasa_v3_saved_phrases",
@@ -888,7 +891,8 @@
       apiUrl: "kasa_v3_api_url",
       progress: "kasa_v3_progress",
       phraseChanges: "kasa_v3_phrase_changes",
-      owner: "kasa_v3_owner"
+      owner: "kasa_v3_owner",
+      review: "kasa_v3_review"
     };
 
     const STARTER_PHRASES = [
@@ -902,163 +906,6 @@
       { twi: "Me te aseɛ", english: "I understand", category: "Everyday" },
       { twi: "Nante yie", english: "Safe journey / Goodbye", category: "Everyday" },
       { twi: "Me dɔ wo", english: "I love you", category: "Family" }
-    ];
-
-    const WORD_HELP = {
-      "market": "dwa / edwa",
-      "tomatoes": "ntoos",
-      "morning": "anɔpa",
-      "seller": "detɔnfoɔ",
-      "price": "boɔ",
-      "expensive": "ɛyɛ den",
-      "cheaper": "ne boɔ nnyɛ den",
-      "thank": "medaase",
-      "bag": "kotoku",
-      "change": "nsakyeraeɛ",
-      "phone": "tɛlefon / fon",
-      "calling": "frɛ",
-      "doctor": "dɔkota",
-      "clinic": "ayaresabea",
-      "appointment": "nhyiamu / mmere a wɔahyɛ",
-      "tomorrow": "ɔkyena",
-      "bus": "bɔs",
-      "station": "lɔre gyinabea",
-      "please": "me pa wo kyɛw",
-      "help": "mmoa"
-    };
-
-    const STAGES = [
-      {
-        id: "stage-1",
-        num: "Stage 1",
-        title: "Everyday Confidence",
-        desc: "Polite requests, greetings, and simple replies.",
-        lessons: [
-          {
-            id: "s1-l1",
-            title: "Polite Greetings",
-            type: "quiz",
-            steps: [
-              {
-                kind: "choice",
-                prompt: "Someone says: “Good morning, how are you?” What is the best reply?",
-                twiHelp: "Obi bisa wo sɛ: ‘Maakye, wo ho te sɛn?’ — mmuaeɛ pa ne deɛn?",
-                speak: "Good morning, how are you?",
-                options: ["I am very well, thank you.", "Please close the door.", "How much is the bus?"],
-                answer: 0
-              },
-              { kind: "speak", target: "Good morning, how are you today?", twiHelp: "Maakye, wo ho te sɛn nnɛ?" },
-              {
-                kind: "choice",
-                prompt: "Which phrase sounds polite when asking for help?",
-                twiHelp: "Asɛm bɛn na ɛyɛ obu sɛ worebisa mmoa?",
-                speak: "Excuse me, could you help me please?",
-                options: ["Give me that now.", "Excuse me, could you help me please?", "I do not want it."],
-                answer: 1
-              }
-            ]
-          },
-          {
-            id: "s1-l2",
-            title: "Read Aloud: Polite Words",
-            type: "speak",
-            steps: [
-              { kind: "speak", target: "Thank you very much", twiHelp: "Me da wo ase paa" },
-              { kind: "speak", target: "Please say that again slowly", twiHelp: "Me pa wo kyɛw, san ka no brɛoo bio" },
-              { kind: "speak", target: "I understand now", twiHelp: "Me te aseɛ seesei" }
-            ]
-          }
-        ]
-      },
-      {
-        id: "stage-2",
-        num: "Stage 2",
-        title: "Out & About",
-        desc: "Shopping, prices, directions, and transport.",
-        lessons: [
-          {
-            id: "s2-l1",
-            title: "At the Market & Shop",
-            type: "quiz",
-            steps: [
-              {
-                kind: "choice",
-                prompt: "How do you ask the price of tomatoes?",
-                twiHelp: "Wobisa ntoos boɔ sɛn wɔ Borɔfo mu?",
-                speak: "How much are the tomatoes?",
-                options: ["Where is the station?", "How much are the tomatoes?", "What time is lunch?"],
-                answer: 1
-              },
-              { kind: "speak", target: "That is a bit expensive", twiHelp: "Ɛyɛ den kakra" },
-              {
-                kind: "choice",
-                prompt: "What does “Do you have smaller change?” mean?",
-                twiHelp: "‘Do you have smaller change?’ kyerɛ sɛn?",
-                speak: "Do you have smaller change?",
-                options: ["Can I have a plastic bag?", "Do you have smaller notes or coins?", "Are you closing soon?"],
-                answer: 1
-              }
-            ]
-          },
-          {
-            id: "s2-l2",
-            title: "Read Aloud: Asking Directions",
-            type: "speak",
-            steps: [
-              { kind: "speak", target: "Where is the bus station?", twiHelp: "Lɔre gyinabea no wɔ he?" },
-              { kind: "speak", target: "Turn left at the corner", twiHelp: "Dane kɔ benkum wɔ ntwea no so" }
-            ]
-          }
-        ]
-      },
-      {
-        id: "stage-3",
-        num: "Stage 3",
-        title: "Phone Calls & Appointments",
-        desc: "Speaking clearly on the phone and booking visits.",
-        lessons: [
-          {
-            id: "s3-l1",
-            title: "Confirming an Appointment",
-            type: "quiz",
-            steps: [
-              {
-                kind: "choice",
-                prompt: "You want to see the doctor tomorrow morning. What do you say?",
-                twiHelp: "Wopɛ sɛ wohunu dɔkota no ɔkyena anɔpa.",
-                speak: "I would like to book an appointment for tomorrow morning.",
-                options: ["I would like to book an appointment for tomorrow morning.", "The tomatoes are fresh today.", "Turn right after the bank."],
-                answer: 0
-              },
-              { kind: "speak", target: "Please hold on for a moment", twiHelp: "Me pa wo kyɛw, twɛn kakra" }
-            ]
-          }
-        ]
-      }
-    ];
-
-    const STORIES = [
-      {
-        id: "story-market",
-        stage: "Stage 1–2",
-        title: "A Trip to the Market",
-        text: "On Saturday morning, Ama walks to the market to buy fresh tomatoes. She greets the seller with a warm smile and asks for the price. The seller says the bag is twenty cedis, which sounds a little expensive. Ama politely asks if she can get a cheaper price. They agree, she pays, and she says thank you before heading home with her change.",
-        questions: [
-          { q: "When did Ama walk to the market?", options: ["Friday night", "Saturday morning", "Sunday afternoon"], answer: 1 },
-          { q: "What did Ama want to buy?", options: ["Bread", "Fresh tomatoes", "Shoes"], answer: 1 },
-          { q: "What did Ama say before heading home?", options: ["Thank you", "Good night", "Please call later"], answer: 0 }
-        ]
-      },
-      {
-        id: "story-clinic",
-        stage: "Stage 2–3",
-        title: "Calling the Clinic",
-        text: "Akosua picks up her phone to call the local clinic. She wants to book an appointment with the doctor for tomorrow morning. The receptionist speaks quickly, so Akosua says, please say that again slowly. The receptionist repeats the time kindly. Akosua writes it down, says thank you for your help, and ends the call feeling confident.",
-        questions: [
-          { q: "Who did Akosua want to see at the clinic?", options: ["The doctor", "Her teacher", "The driver"], answer: 0 },
-          { q: "What did Akosua say when the receptionist spoke quickly?", options: ["Goodbye", "Please say that again slowly", "How much is it?"], answer: 1 }
-        ]
-      }
     ];
 
     // ---------- State ----------
@@ -1088,7 +935,8 @@
 
     function saveProgress() {
       localStorage.setItem(STORAGE_KEYS.progress, JSON.stringify(progress));
-      const total = progress.completedLessons.length + progress.completedStories.length;
+      const count = (items, done) => items.filter((item) => done.includes(item.id)).length;
+      const total = count(STAGES.flatMap((s) => s.lessons), progress.completedLessons) + count(STORIES, progress.completedStories);
       document.getElementById("headerPoints").textContent = `${total} done`;
     }
 
@@ -1155,13 +1003,16 @@
         return;
       }
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-GB";
-      u.rate = rate;
       const voices = window.speechSynthesis.getVoices();
-      const gb = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en"));
-      if (gb) u.voice = gb;
-      window.speechSynthesis.speak(u);
+      const gb = voices.find((v) => v.lang.replace("_", "-") === "en-GB") || voices.find((v) => v.lang.startsWith("en"));
+      // One sentence at a time: some phones stop speaking part-way through long text.
+      for (const sentence of text.match(/.+?(?:[.!?]+[”"]?(?=\s|$)|$)/g) || []) {
+        const u = new SpeechSynthesisUtterance(sentence.trim());
+        u.lang = "en-GB";
+        u.rate = rate;
+        if (gb) u.voice = gb;
+        window.speechSynthesis.speak(u);
+      }
     }
 
     // ---------- Navigation ----------
@@ -1169,6 +1020,7 @@
     const screens = document.querySelectorAll(".screen");
 
     function switchScreen(name) {
+      stopAudio();
       screens.forEach((s) => s.classList.toggle("active", s.id === `screen-${name}`));
       navButtons.forEach((btn) => {
         const active = btn.dataset.screen === name;
@@ -1176,7 +1028,7 @@
         if (active) btn.setAttribute("aria-current", "page");
         else btn.removeAttribute("aria-current");
       });
-      if (name === "path") renderStages();
+      if (name === "path" && !activeLesson) renderStages();
       if (name === "stories") renderStoriesList();
       if (name === "phrases") showPhrasesWithSkeleton();
     }
@@ -1190,198 +1042,464 @@
     const lessonCard = document.getElementById("lessonCard");
     const lessonProgressFill = document.getElementById("lessonProgressFill");
     const lessonProgressText = document.getElementById("lessonProgressText");
+    const ALL_LESSONS = STAGES.flatMap((s) => s.lessons);
+    const DAY = 24 * 60 * 60 * 1000;
+    const REVIEW_GAPS = [1, 3, 7]; // days until a corrected mistake comes back; after the last one it is learned
+    const REVIEW_MAX = 10;
+    let openUnit = null;
+    let wrongThisStep = false;
+    let rightFirstTime = 0;
 
-    function isStageUnlocked(index) {
-      if (index === 0) return true;
-      const prev = STAGES[index - 1];
-      return prev.lessons.every((l) => progress.completedLessons.includes(l.id));
+    function shuffle(list) {
+      const out = [...list];
+      for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+      }
+      return out;
+    }
+
+    // Options with the right one first become a mixed list that remembers which is right.
+    function optionsHTML(options, attrs = "") {
+      return shuffle(options.map((text, i) => ({ text, right: i === 0 })))
+        .map((o) => `<button type="button" class="option-btn" data-right="${o.right ? 1 : 0}" ${attrs}>${escapeHTML(o.text)}</button>`).join("");
+    }
+
+    // ---------- Review: mistakes come back after 1, 3 and 7 days ----------
+    // Stored as { "lessonId#step": { level, due } }.
+    function findStep(key) {
+      const [lessonId, index] = key.split("#");
+      const lesson = ALL_LESSONS.find((l) => l.id === lessonId);
+      return lesson && lesson.steps[Number(index)];
+    }
+
+    function dueReviews() {
+      const now = Date.now();
+      return Object.entries(loadJSON(STORAGE_KEYS.review, {}))
+        .filter(([key, item]) => item.due <= now && findStep(key))
+        .sort((a, b) => a[1].due - b[1].due)
+        .map(([key]) => key);
+    }
+
+    function recordStepResult(key, right) {
+      const review = loadJSON(STORAGE_KEYS.review, {});
+      if (!right) review[key] = { level: 0, due: Date.now() };
+      else if (review[key] && review[key].due <= Date.now()) {
+        const { level } = review[key];
+        if (level < REVIEW_GAPS.length) review[key] = { level: level + 1, due: Date.now() + REVIEW_GAPS[level] * DAY };
+        else delete review[key];
+      }
+      localStorage.setItem(STORAGE_KEYS.review, JSON.stringify(review));
+    }
+
+    function nextLesson() {
+      return ALL_LESSONS.find((l) => !progress.completedLessons.includes(l.id));
     }
 
     function renderStages() {
       pathListView.style.display = "block";
       lessonPlayerView.style.display = "none";
+      activeLesson = null;
 
-      stagesContainer.innerHTML = STAGES.map((stage, idx) => {
-        const unlocked = isStageUnlocked(idx);
-        const allDone = stage.lessons.every((l) => progress.completedLessons.includes(l.id));
-        const badgeClass = allDone ? "badge-done" : unlocked ? "badge-open" : "badge-locked";
-        const badgeText = allDone ? "Completed" : unlocked ? "Ready" : "Locked";
+      const next = nextLesson();
+      const nextUnit = STAGES.find((s) => s.lessons.includes(next));
+      if (openUnit === null) openUnit = (nextUnit || STAGES[0]).id;
 
+      const due = dueReviews().length;
+      const reviewHTML = due ? `
+        <button type="button" id="reviewBtn" class="btn btn-soft btn-block" style="margin-bottom:14px;">
+          Review ${due === 1 ? "1 mistake" : `${Math.min(due, REVIEW_MAX)} mistakes`}
+        </button>` : "";
+      const nextHTML = next ? `
+        <div class="card">
+          <div class="stage-num">${progress.completedLessons.length ? "Next lesson" : "Start here"}</div>
+          <h3 class="stage-title">${escapeHTML(next.title)}</h3>
+          <p class="stage-desc" style="margin-bottom:12px;">${escapeHTML(`${nextUnit.num}: ${nextUnit.title}`)}</p>
+          <button type="button" class="btn btn-primary btn-block" data-lesson="${next.id}">Start lesson</button>
+        </div>` : `
+        <div class="card">
+          <h3 class="stage-title">You have finished every lesson</h3>
+          <p class="stage-desc">Well done. Open any lesson to practise it again.</p>
+        </div>`;
+
+      stagesContainer.innerHTML = nextHTML + reviewHTML + STAGES.map((stage) => {
+        const doneCount = stage.lessons.filter((l) => progress.completedLessons.includes(l.id)).length;
+        const allDone = doneCount === stage.lessons.length;
         const lessonsHTML = stage.lessons.map((lesson) => {
           const done = progress.completedLessons.includes(lesson.id);
           return `
-            <button type="button" class="lesson-btn ${done ? "done" : ""}" data-lesson="${lesson.id}" ${unlocked ? "" : "disabled"}>
+            <button type="button" class="lesson-btn ${done ? "done" : ""}" data-lesson="${lesson.id}">
               <span>${escapeHTML(lesson.title)}</span>
-              <span class="lesson-meta">${done ? "Done" : lesson.type === "speak" ? "Speak" : "Start"}</span>
+              <span class="lesson-meta">${done ? "Done" : "Start"}</span>
             </button>`;
         }).join("");
 
         return `
-          <div class="stage-card ${unlocked ? "" : "locked"}">
-            <div class="stage-header">
+          <details class="stage-card unit" data-unit="${stage.id}" ${stage.id === openUnit ? "open" : ""}>
+            <summary class="stage-header">
               <div>
                 <div class="stage-num">${escapeHTML(stage.num)}</div>
                 <h3 class="stage-title">${escapeHTML(stage.title)}</h3>
                 <p class="stage-desc">${escapeHTML(stage.desc)}</p>
               </div>
-              <span class="badge ${badgeClass}">${badgeText}</span>
-            </div>
+              <span class="badge ${allDone ? "badge-done" : "badge-open"}">${allDone ? "Done" : `${doneCount} of ${stage.lessons.length}`}</span>
+            </summary>
             <div class="lesson-list">${lessonsHTML}</div>
-          </div>`;
+          </details>`;
       }).join("");
 
       stagesContainer.querySelectorAll("[data-lesson]").forEach((btn) => {
         btn.addEventListener("click", () => startLesson(btn.dataset.lesson));
       });
+      stagesContainer.querySelectorAll("details").forEach((unit) => {
+        unit.addEventListener("toggle", () => {
+          if (unit.open) {
+            openUnit = unit.dataset.unit;
+            stagesContainer.querySelectorAll("details").forEach((other) => { if (other !== unit) other.open = false; });
+          } else if (openUnit === unit.dataset.unit) openUnit = "";
+        });
+      });
+      const reviewBtn = document.getElementById("reviewBtn");
+      if (reviewBtn) reviewBtn.addEventListener("click", startReview);
     }
 
     function startLesson(lessonId) {
-      for (const stage of STAGES) {
-        const found = stage.lessons.find((l) => l.id === lessonId);
-        if (found) { activeLesson = found; break; }
-      }
-      if (!activeLesson) return;
+      const lesson = ALL_LESSONS.find((l) => l.id === lessonId);
+      if (!lesson) return;
+      openUnit = STAGES.find((s) => s.lessons.includes(lesson)).id;
+      playSteps({ id: lesson.id, title: lesson.title, steps: lesson.steps, keys: lesson.steps.map((_, i) => `${lesson.id}#${i}`) });
+    }
+
+    function startReview() {
+      const keys = dueReviews().slice(0, REVIEW_MAX);
+      if (keys.length) playSteps({ id: null, title: "Review", steps: keys.map(findStep), keys });
+    }
+
+    function playSteps(session) {
+      activeLesson = session;
       activeStepIdx = 0;
+      rightFirstTime = 0;
       pathListView.style.display = "none";
       lessonPlayerView.style.display = "block";
       renderLessonStep();
     }
 
-    document.getElementById("exitLessonBtn").addEventListener("click", () => {
+    function stopAudio() {
       if (recognition) { try { recognition.stop(); } catch {} }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    document.getElementById("exitLessonBtn").addEventListener("click", () => {
+      stopAudio();
       renderStages();
     });
 
+    const STEP_LABELS = { tip: "Learn", choice: "Choose", listen: "Listen", gap: "Fill the space", build: "Build the sentence", speak: "Read aloud", reply: "Reply", answer: "Your turn" };
+
+    function listenRow() {
+      return `
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline" id="stepHearBtn">Listen</button>
+          <button type="button" class="btn btn-outline" id="stepSlowBtn">Slow</button>
+        </div>`;
+    }
+
+    function wireListen(text) {
+      document.getElementById("stepHearBtn").addEventListener("click", () => speakEnglish(text, 0.92));
+      document.getElementById("stepSlowBtn").addEventListener("click", () => speakEnglish(text, 0.65));
+    }
+
     function renderLessonStep() {
-      const steps = activeLesson.steps;
+      stopAudio();
+      const { steps } = activeLesson;
       const step = steps[activeStepIdx];
+      const last = activeStepIdx + 1 === steps.length;
+      wrongThisStep = false;
       lessonProgressText.textContent = `${activeStepIdx + 1} of ${steps.length}`;
       lessonProgressFill.style.width = `${((activeStepIdx + 1) / steps.length) * 100}%`;
 
-      if (step.kind === "choice") {
-        lessonCard.innerHTML = `
-          <div class="field-label"><span>${escapeHTML(activeLesson.title)}</span></div>
-          <p class="prompt-en">${escapeHTML(step.prompt)}</p>
-          <div class="btn-row" style="margin-top:6px;">
-            <button type="button" class="btn btn-outline" id="stepHearBtn">Listen</button>
-            <button type="button" class="btn btn-soft" id="stepTwiBtn">Twi help</button>
-          </div>
-          <div id="stepTwiBox" class="twi-hint-box">${escapeHTML(step.twiHelp)}</div>
+      const body = {
+        tip: () => `
+          <p class="prompt-en">${escapeHTML(step.title)}</p>
+          <p class="lesson-text">${escapeHTML(step.text)}</p>
           <div class="option-list">
-            ${step.options.map((opt, i) => `<button type="button" class="option-btn" data-opt="${i}">${escapeHTML(opt)}</button>`).join("")}
-          </div>
-          <div id="stepFeedback" class="feedback-box"></div>
-          <button type="button" id="stepNextBtn" class="btn btn-primary btn-block" style="display:none;margin-top:12px;">
-            ${activeStepIdx + 1 === steps.length ? "Finish lesson" : "Continue"}
-          </button>`;
-
-        document.getElementById("stepHearBtn").addEventListener("click", () => speakEnglish(step.speak, 0.95));
-        document.getElementById("stepTwiBtn").addEventListener("click", () => document.getElementById("stepTwiBox").classList.toggle("open"));
-
-        lessonCard.querySelectorAll("[data-opt]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const chosen = Number(btn.dataset.opt);
-            const fb = document.getElementById("stepFeedback");
-            lessonCard.querySelectorAll("[data-opt]").forEach((b) => b.classList.remove("wrong", "correct"));
-            if (chosen === step.answer) {
-              btn.classList.add("correct");
-              fb.className = "feedback-box ok";
-              fb.textContent = "Well done! That is the natural response.";
-              document.getElementById("stepNextBtn").style.display = "inline-flex";
-              speakEnglish(step.options[step.answer], 0.95);
-            } else {
-              btn.classList.add("wrong");
-              fb.className = "feedback-box warn";
-              fb.textContent = "Not quite — try another option or tap Twi help.";
-            }
-          });
-        });
-
-        document.getElementById("stepNextBtn").addEventListener("click", advanceLesson);
-      } else {
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        const canSpeak = Boolean(SpeechRec) && navigator.onLine;
-
-        lessonCard.innerHTML = `
-          <div class="field-label"><span>Read Aloud</span></div>
-          <p class="section-sub" style="margin-bottom:6px;">Listen first, then read this phrase out loud.</p>
+            ${step.examples.map((ex, i) => `<button type="button" class="option-btn say-btn" data-say="${i}">${SPEAKER_ICON}<span>${escapeHTML(ex)}</span></button>`).join("")}
+          </div>`,
+        choice: () => `
+          <p class="prompt-en">${escapeHTML(step.prompt)}</p>
+          <div class="option-list">${optionsHTML(step.options)}</div>`,
+        listen: () => `
+          <p class="prompt-en">${escapeHTML(step.prompt)}</p>
+          ${listenRow()}
+          <button type="button" id="showWordsBtn" class="text-btn">Show the words</button>
+          <p id="heardWords" class="lesson-text" hidden>“${escapeHTML(step.say)}”</p>
+          <div class="option-list">${optionsHTML(step.options)}</div>`,
+        gap: () => `
+          <p class="prompt-en">${escapeHTML(step.sentence).replace("___", '<span class="gap-space" id="gapSpace"><span class="sr-only">missing word</span></span>')}</p>
+          <div class="option-list">${optionsHTML(step.options)}</div>`,
+        build: () => `
+          <p class="lesson-text">${escapeHTML(step.hint)}. Tap the words in the right order.</p>
+          <div id="builtWords" class="tile-area built" aria-label="Your sentence" aria-live="polite"></div>
+          <div id="wordBank" class="tile-area" aria-label="Words to use"></div>
+          <button type="button" id="checkBuildBtn" class="btn btn-primary btn-block" style="margin-top:12px;" disabled>Check</button>`,
+        speak: () => `
+          <p class="lesson-text">Listen first. Then say it.</p>
           <p id="speakTargetText" class="speak-target">${escapeHTML(step.target)}</p>
-          <div class="btn-row">
-            <button type="button" class="btn btn-outline" id="stepHearBtn">Listen</button>
-            <button type="button" class="btn btn-soft" id="stepTwiBtn">Twi help</button>
-          </div>
-          <div id="stepTwiBox" class="twi-hint-box">${escapeHTML(step.twiHelp)}</div>
-          <button type="button" id="micBtn" class="mic-btn" ${canSpeak ? "" : "disabled"}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
-            ${canSpeak ? "Tap to speak" : "Mic check needs internet"}
-          </button>
-          <div id="stepFeedback" class="feedback-box"></div>
-          <button type="button" id="stepNextBtn" class="btn btn-outline btn-block" style="margin-top:12px;">
-            ${activeStepIdx + 1 === steps.length ? "Finish lesson" : "Continue"}
-          </button>`;
+          ${listenRow()}
+          ${micHTML()}`,
+        reply: () => `
+          <p class="lesson-text">Someone says this to you. What do you say?</p>
+          <p class="speech-bubble">${escapeHTML(step.them)}</p>
+          ${listenRow()}
+          <div class="option-list">${optionsHTML(step.options)}</div>`,
+        answer: () => `
+          <p class="prompt-en">${escapeHTML(step.prompt)}</p>
+          <p class="lesson-text">Say your answer aloud. Then compare it with one good answer. Yours can be different.</p>
+          <button type="button" id="showAnswerBtn" class="btn btn-primary btn-block">Show a good answer</button>`
+      }[step.kind]();
 
-        document.getElementById("stepHearBtn").addEventListener("click", () => speakEnglish(step.target, 0.85));
-        document.getElementById("stepTwiBtn").addEventListener("click", () => document.getElementById("stepTwiBox").classList.toggle("open"));
+      const nextReady = ["tip", "speak"].includes(step.kind);
+      lessonCard.innerHTML = `
+        <div class="field-label"><span>${STEP_LABELS[step.kind]}</span><span style="text-transform:none;letter-spacing:0;font-weight:500;">${escapeHTML(activeLesson.title)}</span></div>
+        ${body}
+        <div id="stepFeedback" class="feedback-box" role="status"></div>
+        <div id="sayItBox"></div>
+        <button type="button" id="stepNextBtn" class="btn ${step.kind === "speak" ? "btn-outline" : "btn-primary"} btn-block" style="margin-top:12px;" ${nextReady ? "" : "hidden"}>
+          ${last ? "Finish" : "Continue"}
+        </button>`;
+      document.getElementById("stepNextBtn").addEventListener("click", advanceLesson);
+      window.scrollTo(0, 0);
 
-        const micBtn = document.getElementById("micBtn");
-        if (canSpeak) {
-          micBtn.addEventListener("click", () => {
-            try {
-              if (recognition) recognition.stop();
-              recognition = new SpeechRec();
-              recognition.lang = "en-GB";
-              recognition.interimResults = false;
-              micBtn.classList.add("listening");
-              micBtn.lastChild.textContent = " Listening…";
-              recognition.onresult = (e) => evaluateSpeech(step.target, e.results[0][0].transcript || "");
-              recognition.onerror = () => showToast("Could not hear clearly. Try again.");
-              recognition.onend = () => {
-                micBtn.classList.remove("listening");
-                micBtn.lastChild.textContent = " Tap to speak";
-              };
-              recognition.start();
-            } catch { showToast("Microphone check is unavailable."); }
-          });
-        }
-
-        document.getElementById("stepNextBtn").addEventListener("click", advanceLesson);
+      if (step.kind === "tip") {
+        lessonCard.querySelectorAll("[data-say]").forEach((btn) => {
+          btn.addEventListener("click", () => speakEnglish(step.examples[Number(btn.dataset.say)], 0.9));
+        });
+      } else if (step.kind === "listen") {
+        wireListen(step.say);
+        speakEnglish(step.say, 0.92);
+        document.getElementById("showWordsBtn").addEventListener("click", (e) => {
+          document.getElementById("heardWords").hidden = false;
+          e.currentTarget.hidden = true;
+        });
+        wireOptions(step, () => { document.getElementById("heardWords").hidden = false; document.getElementById("showWordsBtn").hidden = true; });
+      } else if (step.kind === "gap") {
+        wireOptions(step, () => {
+          document.getElementById("gapSpace").textContent = step.options[0];
+          speakEnglish(step.sentence.replace("___", step.options[0]), 0.92);
+        });
+      } else if (step.kind === "choice") {
+        wireOptions(step, () => {});
+      } else if (step.kind === "reply") {
+        wireListen(step.them);
+        speakEnglish(step.them, 0.92);
+        wireOptions(step, () => showSayIt(step.options[0], "Now say your reply aloud."));
+      } else if (step.kind === "build") {
+        wireBuild(step);
+      } else if (step.kind === "speak") {
+        wireListen(step.target);
+        wireMic(step.target);
+      } else if (step.kind === "answer") {
+        document.getElementById("showAnswerBtn").addEventListener("click", (e) => {
+          e.currentTarget.hidden = true;
+          showSayIt(step.target, "One good answer. Listen, then say it.");
+          document.getElementById("stepNextBtn").hidden = false;
+        });
       }
     }
 
-    function evaluateSpeech(target, spoken) {
-      const targetWords = target.split(/\s+/);
-      const spokenNorm = fuzzyNorm(spoken).split(/\s+/);
-      let hits = 0;
+    function stepSolved(message) {
+      const fb = document.getElementById("stepFeedback");
+      fb.className = "feedback-box ok";
+      fb.textContent = message;
+      if (!wrongThisStep) rightFirstTime++;
+      recordStepResult(activeLesson.keys[activeStepIdx], !wrongThisStep);
+      document.getElementById("stepNextBtn").hidden = false;
+    }
 
-      document.getElementById("speakTargetText").innerHTML = targetWords.map((w) => {
-        const ok = spokenNorm.includes(fuzzyNorm(w));
+    function stepMissed(message) {
+      wrongThisStep = true;
+      const fb = document.getElementById("stepFeedback");
+      fb.className = "feedback-box warn";
+      fb.textContent = message;
+    }
+
+    function wireOptions(step, onRight) {
+      const buttons = lessonCard.querySelectorAll("[data-right]");
+      buttons.forEach((btn) => btn.addEventListener("click", () => {
+        if (btn.dataset.right === "1") {
+          btn.classList.add("correct");
+          buttons.forEach((b) => { b.disabled = true; });
+          stepSolved(step.why ? `Yes. ${step.why}` : "Yes, that's right.");
+          onRight();
+        } else {
+          btn.classList.add("wrong");
+          btn.disabled = true;
+          stepMissed(step.kind === "listen" ? "Not quite. Listen again and try another one." : "Not quite. Try another one.");
+        }
+      }));
+    }
+
+    function wireBuild(step) {
+      const built = document.getElementById("builtWords");
+      const bank = document.getElementById("wordBank");
+      const checkBtn = document.getElementById("checkBuildBtn");
+      const words = step.target.split(" ");
+      let mixed = shuffle(words);
+      while (mixed.join(" ") === step.target) mixed = shuffle(words);
+
+      mixed.forEach((word) => {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "word-tile";
+        tile.textContent = word;
+        tile.addEventListener("click", () => {
+          (tile.parentElement === bank ? built : bank).appendChild(tile);
+          checkBtn.disabled = bank.children.length > 0;
+          document.getElementById("stepFeedback").className = "feedback-box";
+        });
+        bank.appendChild(tile);
+      });
+
+      checkBtn.addEventListener("click", () => {
+        if ([...built.children].map((t) => t.textContent).join(" ") === step.target) {
+          built.querySelectorAll("button").forEach((t) => { t.disabled = true; });
+          bank.hidden = true;
+          checkBtn.hidden = true;
+          stepSolved("Yes, that's right.");
+          speakEnglish(step.target, 0.92);
+        } else {
+          stepMissed(`Not quite. Start with “${words[0]}”. Tap a word to move it back.`);
+        }
+      });
+    }
+
+    // ---------- Saying things aloud ----------
+    const SPEAKER_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>`;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function micHTML() {
+      if (!SpeechRec) return `<p class="helper-text" style="margin:12px 0 0;">Say it aloud two or three times. This browser cannot check your voice.</p>`;
+      if (!navigator.onLine) return `<p class="helper-text" style="margin:12px 0 0;">Say it aloud two or three times. Voice checking needs the internet.</p>`;
+      return `
+        <button type="button" id="micBtn" class="mic-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+          <span id="micLabel">Tap to speak</span>
+        </button>
+        <div id="speechFeedback" class="feedback-box" role="status"></div>`;
+    }
+
+    function wireMic(target) {
+      const micBtn = document.getElementById("micBtn");
+      if (!micBtn) return;
+      const label = document.getElementById("micLabel");
+      micBtn.addEventListener("click", () => {
+        stopAudio();
+        try {
+          const session = new SpeechRec();
+          recognition = session;
+          session.lang = "en-GB";
+          session.interimResults = false;
+          micBtn.classList.add("listening");
+          label.textContent = "Listening…";
+          session.onresult = (e) => { if (micBtn.isConnected) evaluateSpeech(target, e.results[0][0].transcript || ""); };
+          session.onerror = (e) => {
+            if (e.error === "aborted" || !micBtn.isConnected) return;
+            showToast(e.error === "not-allowed" ? "Please allow the microphone to check your voice." : "Could not hear clearly. Try again.");
+          };
+          session.onend = () => {
+            if (recognition !== session) return;
+            micBtn.classList.remove("listening");
+            label.textContent = "Tap to speak";
+          };
+          session.start();
+        } catch { showToast("Voice checking is not available."); }
+      });
+    }
+
+    function showSayIt(target, intro) {
+      document.getElementById("sayItBox").innerHTML = `
+        <p class="lesson-text" style="margin-top:16px;">${escapeHTML(intro)}</p>
+        <p id="speakTargetText" class="speak-target" style="font-size:21px;">${escapeHTML(target)}</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline" id="sayHearBtn">Listen</button>
+          <button type="button" class="btn btn-outline" id="saySlowBtn">Slow</button>
+        </div>
+        ${micHTML()}`;
+      document.getElementById("sayHearBtn").addEventListener("click", () => speakEnglish(target, 0.92));
+      document.getElementById("saySlowBtn").addEventListener("click", () => speakEnglish(target, 0.65));
+      wireMic(target);
+      speakEnglish(target, 0.92);
+    }
+
+    const SMALL_NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+    const TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+
+    // Speech recognition may write "I would" for "I'd" or "40" for "forty", so compare in one common form.
+    function spokenWords(text) {
+      return fuzzyNorm(text.replace(/’/g, "'")
+        .replace(/\bcan't\b/gi, "can not").replace(/\bcannot\b/gi, "can not").replace(/\bwon't\b/gi, "will not")
+        .replace(/n't\b/gi, " not").replace(/'ll\b/gi, " will").replace(/'re\b/gi, " are")
+        .replace(/'ve\b/gi, " have").replace(/'d\b/gi, " would").replace(/'m\b/gi, " am")
+        .replace(/\b(it|he|she|that|there|where|what|who)'s\b/gi, "$1 is")
+        .replace(/\bo'clock\b/gi, "").replace(/-/g, " ")
+        .replace(/\b\d{1,2}\b/g, (d) => {
+          const n = Number(d);
+          if (n < 20) return SMALL_NUMBERS[n];
+          return TENS[Math.floor(n / 10) - 2] + (n % 10 ? ` ${SMALL_NUMBERS[n % 10]}` : "");
+        })).split(" ").filter(Boolean);
+    }
+
+    function evaluateSpeech(target, spoken) {
+      const heard = spokenWords(spoken);
+      const words = target.split(/\s+/);
+      let hits = 0;
+      document.getElementById("speakTargetText").innerHTML = words.map((w) => {
+        // A name spelled out ("M, E, N") often comes back as one word, so look for the letter anywhere.
+        const ok = /^[A-Z][,.]$/.test(w) ? heard.join("").includes(w[0].toLowerCase()) : spokenWords(w).every((part) => heard.includes(part));
         if (ok) hits++;
         return `<span class="word-chip ${ok ? "matched" : "missed"}">${escapeHTML(w)}</span>`;
       }).join(" ");
 
-      const fb = document.getElementById("stepFeedback");
-      if (hits / Math.max(1, targetWords.length) >= 0.7) {
-        fb.className = "feedback-box ok";
-        fb.textContent = `Great reading! Heard: “${spoken}”.`;
-      } else {
-        fb.className = "feedback-box warn";
-        fb.textContent = `Heard: “${spoken}”. Listen once more and try the highlighted words.`;
-      }
+      const fb = document.getElementById("speechFeedback");
+      const good = hits / words.length >= 0.7;
+      fb.className = `feedback-box ${good ? "ok" : "warn"}`;
+      fb.textContent = hits === words.length ? "Very clear. I heard every word."
+        : good ? "Good. Practise the marked words once more."
+        : `I heard: “${spoken}”. Listen again, then try once more.`;
     }
 
     function advanceLesson() {
       if (activeStepIdx + 1 < activeLesson.steps.length) {
         activeStepIdx++;
         renderLessonStep();
-      } else {
-        if (!progress.completedLessons.includes(activeLesson.id)) {
-          progress.completedLessons.push(activeLesson.id);
-          saveProgress();
-          queueSync();
-        }
-        showToast("Lesson completed!");
-        renderStages();
+        return;
       }
+      if (activeLesson.id && !progress.completedLessons.includes(activeLesson.id)) {
+        progress.completedLessons.push(activeLesson.id);
+        saveProgress();
+        queueSync();
+      }
+      showLessonEnd();
+    }
+
+    function showLessonEnd() {
+      stopAudio();
+      const questions = activeLesson.steps.filter((s) => !["tip", "speak", "answer"].includes(s.kind)).length;
+      const isReview = !activeLesson.id;
+      const next = nextLesson();
+      const missed = questions - rightFirstTime;
+      const note = missed === 0 ? "You got every question right first time."
+        : `You got ${rightFirstTime} of ${questions} right first time. ${missed === 1 ? "The other one is" : "The others are"} in Review.`;
+      lessonCard.innerHTML = `
+        <p class="prompt-en">${isReview ? "Review finished" : "Lesson finished"}</p>
+        <p class="lesson-text">${note}</p>
+        ${next ? `<button type="button" id="nextLessonBtn" class="btn btn-primary btn-block" style="margin-top:12px;">Next: ${escapeHTML(next.title)}</button>` : ""}
+        <button type="button" id="backToPathBtn" class="btn btn-outline btn-block" style="margin-top:10px;">Back to lessons</button>`;
+      if (next) document.getElementById("nextLessonBtn").addEventListener("click", () => startLesson(next.id));
+      document.getElementById("backToPathBtn").addEventListener("click", () => {
+        if (next) openUnit = STAGES.find((s) => s.lessons.includes(next)).id;
+        renderStages();
+      });
     }
 
     // ---------- TAB 2: STORIES ----------
@@ -1400,7 +1518,7 @@
       storiesList.innerHTML = STORIES.map((st) => {
         const done = progress.completedStories.includes(st.id);
         return `
-          <div class="stage-card" style="cursor:pointer;" data-story="${st.id}">
+          <button type="button" class="stage-card story-card" data-story="${st.id}">
             <div class="stage-header" style="margin-bottom:4px;">
               <div>
                 <div class="stage-num">${escapeHTML(st.stage)}</div>
@@ -1409,7 +1527,7 @@
               </div>
               <span class="badge ${done ? "badge-done" : "badge-open"}">${done ? "Read" : "Open"}</span>
             </div>
-          </div>`;
+          </button>`;
       }).join("");
       storiesList.querySelectorAll("[data-story]").forEach((c) => c.addEventListener("click", () => openStory(c.dataset.story)));
     }
@@ -1427,12 +1545,11 @@
         return `<span class="story-word" data-w="${escapeHTML(tok)}">${escapeHTML(tok)}</span>`;
       }).join("");
 
-      ensureCacheBuckets();
       storyPassage.querySelectorAll(".story-word").forEach((el) => {
         el.addEventListener("click", () => {
           const clean = fuzzyNorm(el.dataset.w);
           popoverWord = el.dataset.w.replace(/[^\w'-]/g, "");
-          const help = WORD_HELP[clean] || translationCache["en-tw"][clean] || "Tap Hear to listen to pronunciation.";
+          const help = Object.hasOwn(WORD_HELP, clean) ? WORD_HELP[clean] : "tap Hear to listen to this word.";
           wordPopoverText.innerHTML = `<strong>${escapeHTML(popoverWord)}</strong> — ${escapeHTML(help)}`;
           wordPopover.classList.add("open");
         });
@@ -1446,16 +1563,15 @@
         <div style="margin-bottom:14px;">
           <p style="font-size:15px;font-weight:700;margin:0 0 8px;">${qi + 1}. ${escapeHTML(item.q)}</p>
           <div class="option-list" style="margin-top:0;">
-            ${item.options.map((opt, oi) => `<button type="button" class="option-btn" data-qi="${qi}" data-oi="${oi}">${escapeHTML(opt)}</button>`).join("")}
+            ${optionsHTML(item.options, `data-qi="${qi}"`)}
           </div>
         </div>`).join("");
 
       storyQuestions.querySelectorAll("[data-qi]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const qi = Number(btn.dataset.qi);
-          const oi = Number(btn.dataset.oi);
           storyQuestions.querySelectorAll(`[data-qi="${qi}"]`).forEach((b) => b.classList.remove("wrong", "correct"));
-          if (oi === activeStory.questions[qi].answer) {
+          if (btn.dataset.right === "1") {
             btn.classList.add("correct");
             qStates[qi] = true;
             if (qStates.every(Boolean)) {
@@ -1690,24 +1806,34 @@
       const filtered = savedPhrases.filter(
         (p) => fuzzyNorm(p.twi).includes(q) || fuzzyNorm(p.english).includes(q) || fuzzyNorm(p.category).includes(q)
       );
-      if (!filtered.length) {
-        phrasesList.innerHTML = `<div class="empty-state">No matching phrases saved yet.</div>`;
+      const units = STAGES
+        .map((s) => ({ title: s.title, phrases: fuzzyNorm(s.title).includes(q) ? s.phrases : s.phrases.filter((p) => fuzzyNorm(p).includes(q)) }))
+        .filter((u) => u.phrases.length);
+      if (!filtered.length && !units.length) {
+        phrasesList.innerHTML = `<div class="empty-state">No phrases match your search.</div>`;
         return;
       }
+      const unitsHTML = units.map((u) => `
+        <details class="stage-card unit" ${q ? "open" : ""}>
+          <summary class="stage-header"><h3 class="stage-title">${escapeHTML(u.title)}</h3><span class="badge badge-open">${u.phrases.length}</span></summary>
+          <div class="lesson-list">
+            ${u.phrases.map((p) => `<button type="button" class="option-btn say-btn" data-speak="${escapeHTML(p)}">${SPEAKER_ICON}<span>${escapeHTML(p)}</span></button>`).join("")}
+          </div>
+        </details>`).join("");
       const groups = {};
       filtered.forEach((p) => {
         const cat = p.category || "Everyday";
         if (!groups[cat]) groups[cat] = [];
         groups[cat].push(p);
       });
-      phrasesList.innerHTML = Object.entries(groups).map(([category, items]) => {
+      phrasesList.innerHTML = (units.length ? `<div class="group-title"><span>Useful English</span></div>${unitsHTML}` : "") + Object.entries(groups).map(([category, items]) => {
         const cards = items.map((p) => {
           const idx = savedPhrases.indexOf(p);
           return `
             <div class="phrase-item">
               <div>
-                <p class="phrase-twi">${escapeHTML(p.twi)}</p>
-                <p class="phrase-en">→ ${escapeHTML(p.english)}</p>
+                <p class="phrase-twi">${escapeHTML(p.english)}</p>
+                <p class="phrase-en">${escapeHTML(p.twi)}</p>
               </div>
               <div class="phrase-actions">
                 <button type="button" class="audio-circle" data-speak="${escapeHTML(p.english)}" aria-label="Listen">
@@ -1719,7 +1845,7 @@
               </div>
             </div>`;
         }).join("");
-        return `<div class="group-title"><span>${escapeHTML(category)}</span><span>${items.length}</span></div>${cards}`;
+        return `<div class="group-title"><span>Saved: ${escapeHTML(category)}</span><span>${items.length}</span></div>${cards}`;
       }).join("");
 
       phrasesList.querySelectorAll("[data-speak]").forEach((btn) => btn.addEventListener("click", () => speakEnglish(btn.dataset.speak, 1.0)));
@@ -1984,6 +2110,7 @@
         progress = { completedLessons: [], completedStories: [] };
         savedPhrases = [...STARTER_PHRASES];
         localStorage.removeItem(STORAGE_KEYS.phraseChanges);
+        localStorage.removeItem(STORAGE_KEYS.review);
         saveProgress();
         localStorage.setItem(STORAGE_KEYS.phrases, JSON.stringify(savedPhrases));
       }
@@ -2026,7 +2153,7 @@
       }
       localStorage.setItem(STORAGE_KEYS.phrases, JSON.stringify(savedPhrases));
       saveProgress();
-      renderStages();
+      if (!activeLesson) renderStages();
       renderPhrases(searchPhrases.value);
     }
 
