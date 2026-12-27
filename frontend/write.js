@@ -17,7 +17,7 @@ const bigFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // Names and places, then food and everyday words, that an English dictionary does not know.
 const NAMES = ("kwame kwasi kwadwo kwabena kwaku yaw kofi kwesi akosua adwoa abena akua yaa afia ama esi efua ekua adjoa araba mansa kojo kobina ebo mensah owusu boateng osei asante addo ofori appiah agyemang " +
   "accra kumasi tamale takoradi sekondi tema sunyani koforidua ghana").split(" ");
-const LOCAL_WORDS = new Set([...NAMES, ...("nana naa nii maame papa cedi cedis pesewa pesewas ghanaian ghanaians twi fante ewe akwaaba medaase " +
+const LOCAL_WORDS = new Set([...NAMES, ...("orpah boaz naomi elisha goliath bethlehem jericho nana naa nii maame papa cedi cedis pesewa pesewas ghanaian ghanaians twi fante ewe akwaaba medaase " +
   "waakye kenkey banku fufu kelewele jollof shito gari koko kontomire abenkwan trotro tro momo susu kente mum mums dvla nhis ecg").split(" ")]);
 
 // [pattern, how to fix the match, why]. Keep these to mistakes that are wrong every time.

@@ -111,6 +111,7 @@
           <div id="storyScene" class="story-scene"></div>
           <article class="reader">
             <h1 id="storyReaderTitle"></h1>
+            <p id="storySource" class="helper-text"></p>
             <div id="storyPassage" class="story-passage"></div>
           </article>
           <div class="lesson-foot reader-foot">
@@ -386,7 +387,7 @@
     if (!navigator.onLine) updateConnectivityNotice("offline");
 
     // ---------- Speech Synthesis (British English) ----------
-    const splitSentences = (text) => (text.match(/.+?(?:[.!?]+[”"]?(?=\s|$)|$)/g) || []).map((s) => s.trim());
+    const splitSentences = (text) => (text.match(/.+?(?:[.!?]+[’”"]*(?=\s|$)|$)/g) || []).map((s) => s.trim());
 
     // onSentence, if given, is called with the number of each sentence as it starts, and with -1 at the end.
     function speakEnglish(text, rate = 1.0, onSentence) {
@@ -1403,17 +1404,28 @@
     function renderStoriesList() {
       storiesListView.hidden = false;
       storyReaderView.hidden = true;
-      storiesListView.innerHTML = STAGES.map((stage, i) => `
-        <h2 class="list-title" ${i ? "" : 'style="margin-top:4px;"'}>${escapeHTML(stage.num)}: ${escapeHTML(stage.title)}</h2>
+      const groups = [
+        ...STORY_GROUPS.map((g) => ({ ...g, heading: g.stage })),
+        ...STAGES.map((s, i) => ({ stage: s.num, place: LEVEL_PLACES[i], heading: `${s.num}: ${s.title}` }))
+      ];
+      storiesListView.innerHTML = groups.map((group, i) => `
+        <h2 class="list-title" ${i ? "" : 'style="margin-top:4px;"'}>${escapeHTML(group.heading)}</h2>
         <div class="row-list">
-          ${STORIES.filter((s) => s.stage === stage.num).map((s) => `
+          ${STORIES.filter((s) => s.stage === group.stage).map((s) => `
             <button type="button" class="row" data-story="${s.id}">
-              ${placeSVG(LEVEL_PLACES[i])}
-              <span class="txt"><strong>${escapeHTML(s.title)}</strong><span>${Math.max(1, Math.round(s.text.split(/\s+/).length / 70))} min</span></span>
+              ${placeSVG(s.place || group.place)}
+              <span class="txt"><strong>${escapeHTML(s.title)}</strong><span>${Math.max(1, Math.round(s.text.split(/\s+/).length / 70))} min${s.source ? `. ${escapeHTML(s.source)}` : ""}</span></span>
               ${progress.completedStories.includes(s.id) ? doneMark : ""}
             </button>`).join("")}
         </div>`).join("");
       storiesListView.querySelectorAll("[data-story]").forEach((c) => c.addEventListener("click", () => openStory(c.dataset.story)));
+    }
+
+    function storySceneHTML(story) {
+      const level = STAGES.findIndex((s) => s.num === story.stage);
+      if (level >= 0) return sceneHTML(level);
+      const person = PEOPLE.find((p) => p.name === story.person);
+      return `<div class="scene">${placeSVG(story.place || STORY_GROUPS.find((g) => g.stage === story.stage).place)}${person ? personSVG(person) : ""}</div>`;
     }
 
     function openStory(id, from = "stories") {
@@ -1424,7 +1436,8 @@
       storiesListView.hidden = true;
       storyReaderView.hidden = false;
       document.getElementById("storyReaderTitle").textContent = activeStory.title;
-      document.getElementById("storyScene").innerHTML = sceneHTML(STAGES.findIndex((s) => s.num === activeStory.stage));
+      document.getElementById("storyScene").innerHTML = storySceneHTML(activeStory);
+      document.getElementById("storySource").textContent = activeStory.source || "";
       wordPopover.classList.remove("open");
 
       storyPassage.innerHTML = activeStory.text.split("\n\n").map((paragraph) => `<p>${splitSentences(paragraph).map((sentence) =>
