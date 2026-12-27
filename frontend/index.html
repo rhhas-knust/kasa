@@ -347,6 +347,17 @@
     .unit > summary { list-style: none; cursor: pointer; margin-bottom: 0; }
     .unit > summary::-webkit-details-marker { display: none; }
     .unit[open] > summary { margin-bottom: 12px; }
+    .today { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
+    .today p { margin: 0; font-size: 14px; font-weight: 600; flex: 1 1 130px; }
+    .today ol { list-style: none; display: flex; gap: 5px; margin: 0; padding: 0; }
+    .today li { width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--border); color: var(--muted); }
+    .today li.on { background: #234E31; color: #FFFFFF; }
+    .today li.is-today { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .starters { margin: 0 0 12px; padding-left: 20px; font-size: 16px; line-height: 1.6; }
+    .rec-audio { width: 100%; margin-top: 10px; }
+    .celebrate { animation: pop 500ms ease-out; }
+    @keyframes pop { 0% { transform: scale(0.4); } 65% { transform: scale(1.18); } 100% { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) { .celebrate, .screen, .skeleton { animation: none; } }
     .level-now { scroll-margin-top: 74px; margin-bottom: 18px; }
     .level-banner { background: var(--accent); color: #FFFFFF; border-radius: var(--radius); padding: 14px 16px; }
     .level-banner .stage-num, .level-banner .stage-desc { color: #FFFFFF; }
@@ -582,7 +593,7 @@
 
     .helper-text { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 0 0 14px; }
 
-    /* 4-Tab Android Bottom Navigation */
+    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -594,7 +605,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       z-index: 30;
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -717,6 +728,7 @@
               <button type="button" id="storyListenBtn" class="btn btn-primary">Listen</button>
               <button type="button" id="storySlowBtn" class="btn btn-secondary">Slow</button>
             </div>
+            <button type="button" id="storyAloudBtn" class="btn btn-outline btn-block" style="margin-top:10px;">Read it aloud, one sentence at a time</button>
           </div>
 
           <div class="card">
@@ -726,6 +738,14 @@
             <button type="button" id="storyDoneBtn" class="btn btn-primary btn-block" style="margin-top:12px;" hidden>Back to lessons</button>
           </div>
         </div>
+      </section>
+
+      <section id="screen-speak" class="screen" aria-label="Speak">
+        <h2 class="section-heading">Speak</h2>
+        <p class="section-sub">The best way to speak better is to speak every day.</p>
+        <div id="topicCard" class="card"></div>
+        <div class="group-title"><span>Conversations</span></div>
+        <div id="talksList"></div>
       </section>
 
       <!-- TAB 3: TWO-WAY TRANSLATE (TWI ⇄ ENGLISH) -->
@@ -824,7 +844,7 @@
       </section>
     </main>
 
-    <!-- 4-Tab Bottom Navigation -->
+    <!-- Bottom Navigation -->
     <nav class="bottom-nav" aria-label="Primary navigation">
       <button type="button" class="nav-btn active" data-screen="path" aria-current="page">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg>
@@ -833,6 +853,10 @@
       <button type="button" class="nav-btn" data-screen="stories">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
         Stories
+      </button>
+      <button type="button" class="nav-btn" data-screen="speak">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+        Speak
       </button>
       <button type="button" class="nav-btn" data-screen="translate">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg>
@@ -909,7 +933,8 @@
     let savedPhrases = loadJSON(STORAGE_KEYS.phrases, STARTER_PHRASES);
     let translationCache = loadJSON(STORAGE_KEYS.cache, buildInitialCache(STARTER_PHRASES));
     let apiBaseUrl = localStorage.getItem(STORAGE_KEYS.apiUrl) || ""; // empty: no backend
-    let progress = loadJSON(STORAGE_KEYS.progress, { completedLessons: [], completedStories: [] });
+    const emptyProgress = () => ({ completedLessons: [], completedStories: [], completedTalks: [], days: [] });
+    let progress = { ...emptyProgress(), ...loadJSON(STORAGE_KEYS.progress, {}) };
     let direction = "tw-en"; // "tw-en" or "en-tw"
     let currentResult = { twi: "Wo ho te sɛn?", english: "How are you?", direction: "tw-en", source: "Starter phrase" };
     let activeLesson = null;
@@ -993,6 +1018,8 @@
     if (!navigator.onLine) updateConnectivityNotice("offline");
 
     // ---------- Speech Synthesis (British English) ----------
+    const splitSentences = (text) => (text.match(/.+?(?:[.!?]+[”"]?(?=\s|$)|$)/g) || []).map((s) => s.trim());
+
     function speakEnglish(text, rate = 1.0) {
       if (!("speechSynthesis" in window)) {
         showToast("Audio playback is not available on this device.");
@@ -1002,8 +1029,8 @@
       const voices = window.speechSynthesis.getVoices();
       const gb = voices.find((v) => v.lang.replace("_", "-") === "en-GB") || voices.find((v) => v.lang.startsWith("en"));
       // One sentence at a time: some phones stop speaking part-way through long text.
-      for (const sentence of text.match(/.+?(?:[.!?]+[”"]?(?=\s|$)|$)/g) || []) {
-        const u = new SpeechSynthesisUtterance(sentence.trim());
+      for (const sentence of splitSentences(text)) {
+        const u = new SpeechSynthesisUtterance(sentence);
         u.lang = "en-GB";
         u.rate = rate;
         if (gb) u.voice = gb;
@@ -1018,15 +1045,20 @@
     function switchScreen(name) {
       stopAudio();
       screens.forEach((s) => s.classList.toggle("active", s.id === `screen-${name}`));
+      markTab(name);
+      if (name === "path" && !activeLesson) renderStages();
+      if (name === "stories") renderStoriesList();
+      if (name === "speak") renderSpeak();
+      if (name === "phrases") showPhrasesWithSkeleton();
+    }
+
+    function markTab(name) {
       navButtons.forEach((btn) => {
         const active = btn.dataset.screen === name;
         btn.classList.toggle("active", active);
         if (active) btn.setAttribute("aria-current", "page");
         else btn.removeAttribute("aria-current");
       });
-      if (name === "path" && !activeLesson) renderStages();
-      if (name === "stories") renderStoriesList();
-      if (name === "phrases") showPhrasesWithSkeleton();
     }
 
     navButtons.forEach((btn) => btn.addEventListener("click", () => switchScreen(btn.dataset.screen)));
@@ -1102,11 +1134,54 @@
     }
 
     function levelSteps(stage) {
+      const lessons = stage.lessons.map((l) => ({ type: "lesson", id: l.id, title: l.title, done: progress.completedLessons.includes(l.id) }));
+      const stories = STORIES.filter((s) => s.stage === stage.num).slice(0, 2)
+        .map((s) => ({ type: "story", id: s.id, title: `Story: ${s.title}`, done: progress.completedStories.includes(s.id) }));
+      const conversation = TALKS[STAGES.indexOf(stage)];
       return [
-        ...stage.lessons.map((l) => ({ type: "lesson", id: l.id, title: l.title, done: progress.completedLessons.includes(l.id) })),
-        { type: "story", id: stage.story, title: `Story: ${STORIES.find((s) => s.id === stage.story).title}`, done: progress.completedStories.includes(stage.story) },
+        lessons[0], lessons[1], stories[0], lessons[2], lessons[3], stories[1],
+        { type: "talk", id: conversation.id, title: `Talk: ${conversation.title}`, done: progress.completedTalks.includes(conversation.id) },
         { type: "test", id: stage.id, title: `${stage.num} test`, done: levelPassed(stage) }
       ];
+    }
+
+    // ---------- Practice days ----------
+    const dayId = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+    function daysAgo(n) {
+      const date = new Date();
+      date.setDate(date.getDate() - n);
+      return date;
+    }
+
+    // Days in a row up to today. Today may still be missing, so the count is not lost before the day ends.
+    function streak() {
+      let n = progress.days.includes(dayId(daysAgo(0))) ? 0 : 1;
+      const first = n;
+      while (progress.days.includes(dayId(daysAgo(n)))) n++;
+      return n - first;
+    }
+
+    // Called whenever a learner finishes something.
+    function markPractice() {
+      const today = dayId(new Date());
+      if (!progress.days.includes(today)) progress.days.push(today);
+      saveProgress();
+      queueSync();
+    }
+
+    function todayHTML() {
+      const done = progress.days.includes(dayId(new Date()));
+      const row = streak();
+      const text = done ? (row > 1 ? `${row} days in a row. Well done today.` : "Well done today. Come back tomorrow.")
+        : row ? `${row === 1 ? "You practised yesterday" : `${row} days in a row`}. Do one lesson today to keep going.`
+        : "Do one lesson today.";
+      const dots = [6, 5, 4, 3, 2, 1, 0].map((n) => {
+        const date = daysAgo(n);
+        const on = progress.days.includes(dayId(date));
+        return `<li class="${on ? "on" : ""} ${n ? "" : "is-today"}"><span class="sr-only">${date.toLocaleDateString("en-GB", { weekday: "long" })}, ${on ? "practised" : "no practice"}</span><span aria-hidden="true">${date.toLocaleDateString("en-GB", { weekday: "narrow" })}</span></li>`;
+      }).join("");
+      return `<div class="today"><p>${text}</p><ol>${dots}</ol></div>`;
     }
 
     function nextStep() {
@@ -1117,6 +1192,7 @@
     function openStep(step) {
       if (step.type === "lesson") startLesson(step.id);
       else if (step.type === "test") startTest(STAGES.find((s) => s.id === step.id));
+      else if (step.type === "talk") startTalk(step.id);
       else { switchScreen("stories"); openStory(step.id); window.scrollTo(0, 0); }
     }
 
@@ -1126,6 +1202,7 @@
       locked: icon('<rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>'),
       lesson: icon('<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"></path>'),
       story: icon('<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"></path>'),
+      talk: icon('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line>'),
       test: icon('<path d="M5 21V4"></path><path d="M5 4h13l-3 4.5L18 13H5"></path>')
     };
 
@@ -1159,6 +1236,7 @@
         </button>` : "";
       const finishedHTML = level < STAGES.length ? "" : `
         <div class="card" id="currentLevel">
+          ${todayHTML()}
           <h3 class="stage-title">You have passed every level</h3>
           <p class="stage-desc">Well done. Open any level to practise it again.</p>
         </div>`;
@@ -1177,6 +1255,7 @@
           </details>`;
         if (i === level) return `
           <section class="level-now" id="currentLevel" aria-label="${escapeHTML(stage.num)}">
+            ${todayHTML()}
             <div class="level-banner">${heading}</div>
             ${reviewHTML}
             ${pathHTML(stage)}
@@ -1214,6 +1293,32 @@
     function startReview() {
       const keys = dueReviews().slice(0, REVIEW_MAX);
       if (keys.length) playSteps({ id: null, title: "Review", steps: keys.map(findStep), keys });
+    }
+
+    // Sessions opened from another tab carry "from", so the back button returns there.
+    function startTalk(id, from) {
+      const conversation = TALKS.find((t) => t.id === id);
+      if (from) { switchScreen("path"); markTab(from); }
+      playSteps({ id: null, talk: id, from, title: conversation.title, scene: conversation.scene, steps: conversation.steps, keys: [] });
+    }
+
+    function startReadAloud(story, from) {
+      const steps = [];
+      for (const sentence of splitSentences(story.text)) {
+        const last = steps[steps.length - 1];
+        if (last && last.target.split(" ").length < 4) last.target += ` ${sentence}`;
+        else steps.push({ kind: "speak", target: sentence });
+      }
+      switchScreen("path");
+      markTab(from);
+      playSteps({ id: null, reading: story.id, from, title: story.title, steps, keys: [] });
+    }
+
+    function leavePlayer() {
+      stopAudio();
+      const from = activeLesson && activeLesson.from;
+      renderStages({ scroll: !from });
+      if (from) switchScreen(from);
     }
 
     // Questions for a test, shared evenly between the levels it covers.
@@ -1265,14 +1370,12 @@
     function stopAudio() {
       if (recognition) { try { recognition.stop(); } catch {} }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      stopRecorder();
     }
 
-    document.getElementById("exitLessonBtn").addEventListener("click", () => {
-      stopAudio();
-      renderStages({ scroll: true });
-    });
+    document.getElementById("exitLessonBtn").addEventListener("click", leavePlayer);
 
-    const STEP_LABELS = { tip: "Learn", choice: "Choose", listen: "Listen", gap: "Fill the space", build: "Build the sentence", speak: "Read aloud", reply: "Reply", answer: "Your turn" };
+    const STEP_LABELS = { tip: "Learn", choice: "Choose", listen: "Listen", gap: "Fill the space", build: "Build the sentence", speak: "Read aloud", reply: "Reply", answer: "Your turn", talk: "Conversation" };
 
     function listenRow() {
       return `
@@ -1324,12 +1427,21 @@
           <p class="lesson-text">Listen first. Then say it.</p>
           <p id="speakTargetText" class="speak-target">${escapeHTML(step.target)}</p>
           ${listenRow()}
-          ${micHTML()}`,
+          ${micHTML()}
+          ${activeLesson.reading ? recorderHTML() : ""}`,
         reply: () => `
           <p class="lesson-text">Someone says this to you. What do you say?</p>
           <p class="speech-bubble">${escapeHTML(step.them)}</p>
           ${listenRow()}
           <div class="option-list">${optionsHTML(step.options)}</div>`,
+        talk: () => `
+          ${activeStepIdx === 0 ? `<p class="lesson-text">${escapeHTML(activeLesson.scene)}</p>` : ""}
+          <p class="speech-bubble">${escapeHTML(step.them)}</p>
+          ${listenRow()}
+          <p class="lesson-text" style="margin-top:16px;"><b>You:</b> ${escapeHTML(step.goal)}</p>
+          ${micHTML()}
+          ${SpeechRec && navigator.onLine ? "" : recorderHTML()}
+          <button type="button" id="showAnswerBtn" class="btn btn-outline btn-block" style="margin-top:10px;">Show a good answer</button>`,
         answer: () => `
           <p class="prompt-en">${escapeHTML(step.prompt)}</p>
           <p class="lesson-text">Say your answer aloud. Then compare it with one good answer. Yours can be different.</p>
@@ -1375,7 +1487,28 @@
         wireBuild(step);
       } else if (step.kind === "speak") {
         wireListen(step.target);
-        wireMic(step.target);
+        wireMic((spoken) => evaluateSpeech(step.target, spoken));
+        wireRecorder(lessonCard);
+      } else if (step.kind === "talk") {
+        wireListen(step.them);
+        speakEnglish(step.them, 0.92);
+        wireRecorder(lessonCard);
+        const reveal = () => {
+          document.getElementById("stepNextBtn").hidden = false;
+          document.getElementById("showAnswerBtn").hidden = true;
+          document.getElementById("sayItBox").innerHTML = `
+            <p class="lesson-text" style="margin-top:16px;">One good answer. Yours can be different.</p>
+            <button type="button" class="option-btn say-btn" id="modelBtn">${SPEAKER_ICON}<span>${escapeHTML(step.target)}</span></button>`;
+          document.getElementById("modelBtn").addEventListener("click", () => speakEnglish(step.target, 0.85));
+        };
+        document.getElementById("showAnswerBtn").addEventListener("click", reveal);
+        wireMic((spoken) => {
+          const fb = document.getElementById("speechFeedback");
+          const good = answersGoal(step.keys, spoken);
+          fb.className = `feedback-box ${good ? "ok" : "warn"}`;
+          fb.textContent = good ? `I heard: “${spoken}”. That works well.` : `I heard: “${spoken}”. Look at the good answer below, then try again if you like.`;
+          reveal();
+        });
       } else if (step.kind === "answer") {
         document.getElementById("showAnswerBtn").addEventListener("click", (e) => {
           e.currentTarget.hidden = true;
@@ -1482,7 +1615,8 @@
         <div id="speechFeedback" class="feedback-box" role="status"></div>`;
     }
 
-    function wireMic(target) {
+    // onHeard gets the words the phone heard.
+    function wireMic(onHeard) {
       const micBtn = document.getElementById("micBtn");
       if (!micBtn) return;
       const label = document.getElementById("micLabel");
@@ -1495,7 +1629,7 @@
           session.interimResults = false;
           micBtn.classList.add("listening");
           label.textContent = "Listening…";
-          session.onresult = (e) => { if (micBtn.isConnected) evaluateSpeech(target, e.results[0][0].transcript || ""); };
+          session.onresult = (e) => { if (micBtn.isConnected) onHeard(e.results[0][0].transcript || ""); };
           session.onerror = (e) => {
             if (e.error === "aborted" || !micBtn.isConnected) return;
             showToast(e.error === "not-allowed" ? "Please allow the microphone to check your voice." : "Could not hear clearly. Try again.");
@@ -1521,7 +1655,7 @@
         ${micHTML()}`;
       document.getElementById("sayHearBtn").addEventListener("click", () => speakEnglish(target, 0.92));
       document.getElementById("saySlowBtn").addEventListener("click", () => speakEnglish(target, 0.65));
-      wireMic(target);
+      wireMic((spoken) => evaluateSpeech(target, spoken));
       speakEnglish(target, 0.92);
     }
 
@@ -1541,6 +1675,77 @@
           if (n < 20) return SMALL_NUMBERS[n];
           return TENS[Math.floor(n / 10) - 2] + (n % 10 ? ` ${SMALL_NUMBERS[n % 10]}` : "");
         })).split(" ").filter(Boolean);
+    }
+
+    // True when the reply has something from every list of key words.
+    function answersGoal(keys, spoken) {
+      const heard = ` ${spokenWords(spoken).join(" ")} `;
+      return keys.every((options) => options.some((key) => heard.includes(` ${key} `)));
+    }
+
+    // ---------- Record and listen back. The sound stays in memory and is never sent or saved. ----------
+    let activeRecorder = null;
+
+    function stopRecorder() {
+      if (activeRecorder) activeRecorder();
+      activeRecorder = null;
+    }
+
+    function recorderHTML() {
+      if (!window.MediaRecorder || !navigator.mediaDevices) return "";
+      return `
+        <div class="recorder">
+          <button type="button" class="btn btn-outline btn-block rec-btn" style="margin-top:10px;">Record yourself</button>
+          <audio class="rec-audio" controls hidden></audio>
+        </div>`;
+    }
+
+    function wireRecorder(root, onDone = () => {}) {
+      const btn = root.querySelector(".rec-btn");
+      if (!btn) return;
+      const audio = root.querySelector(".rec-audio");
+      const idle = btn.textContent;
+      btn.addEventListener("click", async () => {
+        if (activeRecorder) { stopRecorder(); return; }
+        stopAudio();
+        audio.pause();
+        btn.disabled = true;
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch {
+          showToast("Please allow the microphone to record.");
+          btn.disabled = false;
+          return;
+        }
+        btn.disabled = false;
+        if (!btn.isConnected) { stream.getTracks().forEach((t) => t.stop()); return; }
+        const recorder = new MediaRecorder(stream);
+        const parts = [];
+        const started = Date.now();
+        const showTime = () => { btn.textContent = `Stop (${Math.floor((Date.now() - started) / 1000)} s)`; };
+        const timer = setInterval(showTime, 500);
+        const limit = setTimeout(stopRecorder, 120000);
+        showTime();
+        btn.classList.add("listening");
+        recorder.ondataavailable = (e) => parts.push(e.data);
+        recorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          if (!btn.isConnected) return;
+          if (audio.src) URL.revokeObjectURL(audio.src);
+          audio.src = URL.createObjectURL(new Blob(parts, { type: recorder.mimeType }));
+          audio.hidden = false;
+          onDone((Date.now() - started) / 1000);
+        };
+        activeRecorder = () => {
+          clearInterval(timer);
+          clearTimeout(limit);
+          btn.classList.remove("listening");
+          btn.textContent = idle === "Record yourself" ? "Record again" : idle;
+          if (recorder.state !== "inactive") recorder.stop();
+        };
+        recorder.start();
+      });
     }
 
     function evaluateSpeech(target, spoken) {
@@ -1570,9 +1775,9 @@
       }
       if (activeLesson.id && !progress.completedLessons.includes(activeLesson.id)) {
         progress.completedLessons.push(activeLesson.id);
-        saveProgress();
-        queueSync();
       }
+      if (activeLesson.talk && !progress.completedTalks.includes(activeLesson.talk)) progress.completedTalks.push(activeLesson.talk);
+      markPractice();
       showLessonEnd();
     }
 
@@ -1595,19 +1800,32 @@
         title = passed ? (test.opens ? `${test.opens.num} is open` : "You finished the course") : "Not yet";
         note = `You got ${rightFirstTime} of ${questions} right. ${passed ? (test.opens ? `Next: ${test.opens.title}.` : "Well done. That is a lot of work.") : `You need ${TEST_PASS} to pass. The ones you missed are in Review.`}`;
       }
+      if (activeLesson.talk) {
+        title = "Conversation finished";
+        note = "Do it again another day and try to answer without help.";
+      } else if (activeLesson.reading) {
+        title = "You read the whole story aloud";
+        note = "Good speaking practice. Try it again tomorrow and see if it feels easier.";
+      }
       const next = nextStep();
-      const showNext = next && !(test && !passed);
+      const showNext = next && !activeLesson.from && !(test && !passed);
       lessonCard.innerHTML = `
-        ${test ? `<div class="end-mark ${passed ? "passed" : ""}">${STEP_ICONS[passed ? "done" : "test"]}</div>` : ""}
+        ${test ? `<div class="end-mark ${passed ? "passed celebrate" : ""}">${STEP_ICONS[passed ? "done" : "test"]}</div>` : ""}
         <p class="prompt-en">${escapeHTML(title)}</p>
         <p class="lesson-text">${escapeHTML(note)}</p>
+        ${todayHTML()}
+        ${activeLesson.talk ? `<button type="button" id="hearAllBtn" class="btn btn-soft btn-block" style="margin-top:12px;">Hear the whole conversation</button>` : ""}
         ${showNext ? `<button type="button" id="nextLessonBtn" class="btn btn-primary btn-block" style="margin-top:12px;">Next: ${escapeHTML(next.title)}</button>` : ""}
         ${test && !passed ? `<button type="button" id="retryTestBtn" class="btn btn-primary btn-block" style="margin-top:12px;">Try again</button>` : ""}
-        <button type="button" id="backToPathBtn" class="btn btn-outline btn-block" style="margin-top:10px;">Back to lessons</button>`;
+        <button type="button" id="backToPathBtn" class="btn btn-outline btn-block" style="margin-top:10px;">${activeLesson.from ? "Back" : "Back to lessons"}</button>`;
       window.scrollTo(0, 0);
       if (showNext) document.getElementById("nextLessonBtn").addEventListener("click", () => { activeLesson = null; openStep(next); });
       if (test && !passed) document.getElementById("retryTestBtn").addEventListener("click", test.retry);
-      document.getElementById("backToPathBtn").addEventListener("click", () => renderStages({ scroll: true }));
+      document.getElementById("backToPathBtn").addEventListener("click", leavePlayer);
+      if (activeLesson.talk) {
+        const { steps } = activeLesson;
+        document.getElementById("hearAllBtn").addEventListener("click", () => speakEnglish(steps.map((t) => `${t.them} ${t.target}`).join(" "), 0.92));
+      }
     }
 
     // ---------- TAB 2: STORIES ----------
@@ -1623,7 +1841,8 @@
     function renderStoriesList() {
       storiesListView.style.display = "block";
       storyReaderView.style.display = "none";
-      storiesList.innerHTML = STORIES.map((st) => {
+      const byLevel = STAGES.flatMap((stage) => STORIES.filter((st) => st.stage === stage.num));
+      storiesList.innerHTML = byLevel.map((st) => {
         const done = progress.completedStories.includes(st.id);
         return `
           <button type="button" class="stage-card story-card" data-story="${st.id}">
@@ -1687,11 +1906,8 @@
               scoreBox.className = "feedback-box ok";
               scoreBox.textContent = "Well done. You finished this story.";
               document.getElementById("storyDoneBtn").hidden = false;
-              if (!progress.completedStories.includes(activeStory.id)) {
-                progress.completedStories.push(activeStory.id);
-                saveProgress();
-                queueSync();
-              }
+              if (!progress.completedStories.includes(activeStory.id)) progress.completedStories.push(activeStory.id);
+              markPractice();
             }
           } else {
             btn.classList.add("wrong");
@@ -1705,6 +1921,7 @@
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       renderStoriesList();
     });
+    document.getElementById("storyAloudBtn").addEventListener("click", () => startReadAloud(activeStory, "stories"));
     document.getElementById("storyDoneBtn").addEventListener("click", () => {
       switchScreen("path");
       renderStages({ scroll: true });
@@ -1712,6 +1929,55 @@
     document.getElementById("wordPopoverListen").addEventListener("click", () => speakEnglish(popoverWord, 0.85));
     document.getElementById("storyListenBtn").addEventListener("click", () => activeStory && speakEnglish(activeStory.text, 0.95));
     document.getElementById("storySlowBtn").addEventListener("click", () => activeStory && speakEnglish(activeStory.text, 0.68));
+
+    // ---------- SPEAK TAB ----------
+    let topicShift = 0;
+
+    function renderSpeak() {
+      const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / DAY);
+      const [question, starters] = TOPICS[(today + topicShift) % TOPICS.length];
+      const canRecord = Boolean(recorderHTML());
+      document.getElementById("topicCard").innerHTML = `
+        <div class="field-label"><span>Talk for one minute</span></div>
+        <p class="prompt-en">${escapeHTML(question)}</p>
+        <p class="lesson-text">You can begin like this:</p>
+        <ul class="starters">${starters.map((t) => `<li>${escapeHTML(t)}</li>`).join("")}</ul>
+        ${recorderHTML()}
+        <p id="topicFeedback" class="feedback-box" role="status"></p>
+        <p class="helper-text" style="margin:10px 0 0;">${canRecord ? "Only you can hear this. It is gone when you leave this page." : "Say it aloud to yourself or to a friend."}</p>
+        ${canRecord ? "" : `<button type="button" id="topicDoneBtn" class="btn btn-primary btn-block" style="margin-top:10px;">I did it</button>`}
+        <button type="button" id="otherTopicBtn" class="text-btn">Another question</button>`;
+      const finish = (message) => {
+        const fb = document.getElementById("topicFeedback");
+        fb.className = "feedback-box ok";
+        fb.textContent = message;
+        markPractice();
+      };
+      wireRecorder(document.getElementById("topicCard"), (seconds) => {
+        if (seconds < 10) {
+          const fb = document.getElementById("topicFeedback");
+          fb.className = "feedback-box warn";
+          fb.textContent = "That was very short. Try to say two or three sentences.";
+        } else finish(`You talked for ${Math.round(seconds)} seconds. Listen to yourself, then try to say a little more.`);
+      });
+      if (!canRecord) document.getElementById("topicDoneBtn").addEventListener("click", () => finish("Well done. Speaking every day helps most."));
+      document.getElementById("otherTopicBtn").addEventListener("click", () => { stopAudio(); topicShift++; renderSpeak(); });
+
+      document.getElementById("talksList").innerHTML = TALKS.map((t) => {
+        const done = progress.completedTalks.includes(t.id);
+        return `
+          <button type="button" class="stage-card story-card" data-talk="${t.id}">
+            <div class="stage-header" style="margin-bottom:0;">
+              <div>
+                <h3 class="stage-title">${escapeHTML(t.title)}</h3>
+                <p class="stage-desc">${escapeHTML(t.scene)}</p>
+              </div>
+              <span class="badge ${done ? "badge-done" : "badge-open"}">${done ? "Done" : "Talk"}</span>
+            </div>
+          </button>`;
+      }).join("");
+      document.querySelectorAll("[data-talk]").forEach((btn) => btn.addEventListener("click", () => startTalk(btn.dataset.talk, "speak")));
+    }
 
     // ---------- TAB 3: TWO-WAY TRANSLATE (TWI ⇄ ENGLISH) ----------
     const sourceInput = document.getElementById("sourceInput");
@@ -2221,7 +2487,7 @@
       // A different learner signed in on this phone: start from their data, not the last learner's.
       const owner = localStorage.getItem(STORAGE_KEYS.owner);
       if (owner && owner !== userId) {
-        progress = { completedLessons: [], completedStories: [] };
+        progress = emptyProgress();
         savedPhrases = [...STARTER_PHRASES];
         localStorage.removeItem(STORAGE_KEYS.phraseChanges);
         localStorage.removeItem(STORAGE_KEYS.review);
@@ -2239,7 +2505,9 @@
       if (untouched.length) check(await client.from("saved_phrases").upsert(untouched, { ignoreDuplicates: true }));
       const done = [
         ...progress.completedLessons.map((id) => ({ item_type: "lesson", item_id: id })),
-        ...progress.completedStories.map((id) => ({ item_type: "story", item_id: id }))
+        ...progress.completedStories.map((id) => ({ item_type: "story", item_id: id })),
+        ...progress.completedTalks.map((id) => ({ item_type: "talk", item_id: id })),
+        ...progress.days.map((id) => ({ item_type: "day", item_id: id }))
       ];
       if (done.length) check(await client.from("completions").upsert(done, { ignoreDuplicates: true }));
 
@@ -2256,7 +2524,9 @@
       const merge = (local, type) => [...new Set([...local, ...remoteDone.filter((r) => r.item_type === type).map((r) => r.item_id)])];
       progress = {
         completedLessons: merge(progress.completedLessons, "lesson"),
-        completedStories: merge(progress.completedStories, "story")
+        completedStories: merge(progress.completedStories, "story"),
+        completedTalks: merge(progress.completedTalks, "talk"),
+        days: merge(progress.days, "day")
       };
       for (const { deleted, ...phrase } of remotePhrases) {
         if (waiting[phrase.twi]) continue;
