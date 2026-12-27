@@ -273,6 +273,8 @@
 
   <script src="course.js"></script>
   <script src="art.js"></script>
+  <script src="audio-index.js"></script>
+  <script src="voice.js"></script>
   <script>
     const STORAGE_KEYS = {
       phrases: "kasa_v3_saved_phrases",
@@ -385,33 +387,6 @@
     window.addEventListener("offline", () => updateConnectivityNotice("offline"));
     window.addEventListener("online", () => updateConnectivityNotice("online"));
     if (!navigator.onLine) updateConnectivityNotice("offline");
-
-    // ---------- Speech Synthesis (British English) ----------
-    const splitSentences = (text) => (text.match(/.+?(?:[.!?]+[’”"]*(?=\s|$)|$)/g) || []).map((s) => s.trim());
-
-    // onSentence, if given, is called with the number of each sentence as it starts, and with -1 at the end.
-    function speakEnglish(text, rate = 1.0, onSentence) {
-      if (!("speechSynthesis" in window)) {
-        showToast("Audio playback is not available on this device.");
-        return;
-      }
-      window.speechSynthesis.cancel();
-      markSentence(-1);
-      const voices = window.speechSynthesis.getVoices();
-      const gb = voices.find((v) => v.lang.replace("_", "-") === "en-GB") || voices.find((v) => v.lang.startsWith("en"));
-      // One sentence at a time: some phones stop speaking part-way through long text.
-      splitSentences(text).forEach((sentence, i, all) => {
-        const u = new SpeechSynthesisUtterance(sentence);
-        u.lang = "en-GB";
-        u.rate = rate;
-        if (gb) u.voice = gb;
-        if (onSentence) {
-          u.onstart = () => onSentence(i);
-          if (i === all.length - 1) u.onend = () => onSentence(-1);
-        }
-        window.speechSynthesis.speak(u);
-      });
-    }
 
     // ---------- Navigation ----------
     const navButtons = document.querySelectorAll(".nav-btn");
@@ -819,12 +794,12 @@
       rightFirstTime = 0;
       showPlayer(session.person);
       renderLessonStep();
+      prepareVoice(session.steps.flatMap(stepLines));
     }
 
     function stopAudio() {
       if (recognition) { try { recognition.stop(); } catch {} }
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      markSentence(-1);
+      stopSpeaking();
       stopRecorder();
     }
 
@@ -840,9 +815,9 @@
         </div>`;
     }
 
-    function wireListen(text) {
-      document.getElementById("stepHearBtn").addEventListener("click", () => speakEnglish(text, 0.92));
-      document.getElementById("stepSlowBtn").addEventListener("click", () => speakEnglish(text, 0.65));
+    function wireListen(text, voice) {
+      document.getElementById("stepHearBtn").addEventListener("click", () => speakEnglish(text, 0.92, null, voice));
+      document.getElementById("stepSlowBtn").addEventListener("click", () => speakEnglish(text, 0.65, null, voice));
     }
 
     // The person of the level a step comes from. Keys look like "u3-l1#4".
@@ -950,8 +925,8 @@
       } else if (step.kind === "choice") {
         wireOptions(step, () => {});
       } else if (step.kind === "reply") {
-        wireListen(step.them);
-        speakEnglish(step.them, 0.92);
+        wireListen(step.them, "f");
+        speakEnglish(step.them, 0.92, null, "f");
         wireOptions(step, () => { if (!activeLesson.test) showSayIt(step.options[0], "Now say your reply aloud."); });
       } else if (step.kind === "build") {
         wireBuild(step);
@@ -1023,7 +998,7 @@
         reveal();
       };
 
-      wireListen(step.them);
+      wireListen(step.them, "f");
       wireMic((heard) => respond(heard, false));
       el("modelBtn").addEventListener("click", () => speakEnglish(step.target, 0.85));
       el("showAnswerBtn").addEventListener("click", reveal);
@@ -1049,7 +1024,7 @@
         advanceLesson();
       });
       toBottom();
-      speakEnglish(step.them, 0.92);
+      speakEnglish(step.them, 0.92, null, "f");
     }
 
     // Shows what the learner typed with its mistakes put right, if there are any.
@@ -1386,7 +1361,7 @@
       if (story) document.getElementById("writeStoryBtn").addEventListener("click", () => openWriting(storyTask(story), from || "path"));
       if (activeLesson.talk) {
         const { steps } = activeLesson;
-        document.getElementById("hearAllBtn").addEventListener("click", () => speakEnglish(steps.map((t) => `${t.them} ${t.target}`).join(" "), 0.92));
+        document.getElementById("hearAllBtn").addEventListener("click", () => speakEnglish(steps.flatMap((t) => [[t.them, "f"], [t.target, "g"]]), 0.92));
       }
     }
 
@@ -1453,6 +1428,7 @@
         });
       });
       window.scrollTo(0, 0);
+      prepareVoice(splitSentences(activeStory.text).slice(0, 3).map((sentence) => [sentence, "g"]));
     }
 
     // Marks the sentence being read; -1 clears the mark.
