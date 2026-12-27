@@ -539,9 +539,11 @@ const STORIES = [
       { q: "What was the “small problem”?", options: ["Lily talked a lot", "Lily was absent", "Lily was sad"] } ] }
 ];
 
-// Conversations, one for each level. "keys" is what a reply should contain: one word or phrase from
+// Conversations. The first eight belong to the levels, in order. The ones with a "group" are extra: they are
+// listed under People and come from everyday life. Add a person to PEOPLE in art.js for each one.
+// "keys" is what a reply should contain: one word or phrase from
 // each list. Write keys without short forms or punctuation ("i am", not "I'm").
-const talk = (id, title, scene, turns) => ({ id, title, scene, steps: turns.map(([them, goal, keys, target]) => ({ kind: "talk", them, goal, keys, target })) });
+const talk = (id, title, scene, turns, group) => ({ id, title, scene, group, steps: turns.map(([them, goal, keys, target]) => ({ kind: "talk", them, goal, keys, target })) });
 
 const TALKS = [
   talk("talk-1", "A new neighbour", "You meet Grace outside your home.", [
@@ -599,7 +601,161 @@ const TALKS = [
     ["Oh dear. When did it stop?", "Say when it stopped.", [["yesterday", "last", "today", "morning", "ago", "since", "night", "evening"]], "It stopped last night."],
     ["I can send someone on Thursday.", "Say you have small children. Ask for someone sooner.", [["child", "children", "kids", "baby"], ["today", "tomorrow", "sooner", "earlier", "now", "soon", "before"]], "I have small children. Could someone come today, please?"],
     ["You're right. I'll send someone this afternoon.", "Thank him and say you will be at home.", [["thank", "thanks"], ["home", "here", "in"]], "Thank you very much. I'll be at home all afternoon."]
-  ])
+  ]),
+  talk("day-1", "Morning greetings", "It is early. Auntie Esi walks past your shop.", [
+    ["Good morning! You are up early.", "Greet her and ask how she is.", [["morning", "hello", "hi"], ["how"]], "Good morning! How are you today?"],
+    ["I'm fine, thank you. And you?", "Say how you are, and thank her.", [["fine", "well", "good", "okay", "ok", "great", "tired"], ["thank", "thanks"]], "I'm very well, thank you."],
+    ["Good. I'm on my way to work.", "Ask about her family.", [["family", "children", "kids", "husband", "mother", "everyone"], ["how"]], "How are the children?"],
+    ["They are all well. Is the shop open now?", "Say yes, and ask what she needs.", [["yes", "open"], ["what", "need", "like", "want", "anything", "help"]], "Yes, we're open. Do you need anything?"],
+    ["Not now, thank you. I'll pass by this evening.", "Wish her a good day.", [["have a", "good day", "nice day", "see you", "take care", "bye", "goodbye", "later"]], "All right. Have a nice day. See you later!"]
+  ], "shop"),
+  talk("day-2", "A boy buys sweets", "Kofi, a schoolboy, comes to your shop.", [
+    ["Good morning, Madam.", "Greet Kofi. Ask how he is.", [["morning", "hello", "hi"], ["how"]], "Good morning, Kofi. How are you doing?"],
+    ["I'm fine. Please, I want some sweets.", "Ask which ones he wants.", [["which", "what", "how many"]], "Which ones would you like?"],
+    ["The red ones, please. How much are they?", "Tell him the price. They are one cedi each.", [["one", "cedi", "cedis"]], "They are one cedi each."],
+    ["I'll have three, please.", "Tell him how much to pay.", [["three"]], "That's three cedis, please."],
+    ["Here you are.", "Thank him and tell him to be careful on the road.", [["thank", "thanks"], ["careful", "safe", "road", "care"]], "Thank you, Kofi. Be careful on the road."]
+  ], "shop"),
+  talk("day-3", "Not enough money", "Ama wants a drink, but she does not have enough money.", [
+    ["Please, I want a cold drink.", "Tell her the price. It is five cedis.", [["five"]], "The cold drinks are five cedis."],
+    ["Oh. I only have three cedis.", "Say sorry, it is not enough.", [["sorry", "not", "more", "less"]], "I'm sorry, that's not enough for a drink."],
+    ["What can I get for three cedis?", "Offer her something else.", [["you can", "biscuit", "biscuits", "water", "sweets", "have", "get", "buy", "toffee"]], "You can have water or some biscuits."],
+    ["I'll have the water, please.", "Give it to her with her change. Water is one cedi.", [["here", "take"], ["change", "two"]], "Here you are. And here is your change, two cedis."],
+    ["Thank you. Bye-bye!", "Tell her to go straight to school.", [["school", "class", "late"]], "Bye, Ama. Go straight to school. Don't be late!"]
+  ], "shop"),
+  talk("day-4", "Can I pay later?", "Mr Mensah wants to buy on credit.", [
+    ["Good afternoon. Do you have bread?", "Say yes. Ask how many he wants.", [["yes"], ["how many", "how much", "which", "one", "want", "like"]], "Good afternoon. Yes, I do. How many would you like?"],
+    ["Two, please. But can I pay you tomorrow?", "Say politely that you cannot give credit.", [["sorry", "can not", "not", "no"]], "I'm sorry, I can't give credit today."],
+    ["Please, I will bring it in the morning.", "Say what you can do. For example, keep one for him.", [["keep", "one", "can", "if", "when", "bring"]], "I can keep them for you until you bring the money."],
+    ["All right. I have money for one now.", "Say that is fine, and give him the price: ten cedis.", [["ten"]], "That's fine. One is ten cedis, please."],
+    ["Here it is. Thank you for understanding.", "Thank him and say you will see him tomorrow.", [["thank", "thanks", "welcome"], ["tomorrow", "see you", "bye", "goodbye", "good day"]], "Thank you. See you tomorrow."]
+  ], "shop"),
+  talk("day-5", "After school", "Your daughter comes home from school.", [
+    ["Mum, I'm home!", "Welcome her and ask about her day.", [["how", "what"], ["day", "school", "today"]], "Welcome home! How was school today?"],
+    ["It was good. We learned a new song.", "Ask her to sing it for you.", [["sing", "hear", "listen", "teach"]], "That's lovely. Can you sing it for me?"],
+    ["Later! I'm hungry now.", "Ask if she has washed her hands.", [["hands", "wash", "washed"]], "Have you washed your hands?"],
+    ["Not yet. What are we eating?", "Tell her to wash her hands, and say what the food is.", [["wash", "go"], ["rice", "banku", "soup", "stew", "yam", "beans", "fish", "food", "chicken", "plantain", "kenkey", "fufu", "waakye", "eating", "having", "bread", "eggs"]], "Go and wash them first. We're having rice and stew."],
+    ["Yes! I love rice and stew.", "Ask if she has homework.", [["homework", "home work"]], "Good. Do you have any homework?"]
+  ], "children"),
+  talk("day-6", "Homework time", "Your son does not want to do his homework.", [
+    ["Mum, can I watch TV?", "Ask if he has finished his homework.", [["homework", "home work"]], "Have you finished your homework?"],
+    ["Not yet. It's too hard.", "Ask what is hard, or tell him you will help.", [["help", "what", "which", "show", "let us", "let me"]], "Let me see. Which part is hard?"],
+    ["I don't understand this question.", "Tell him to read it aloud slowly.", [["read"]], "Read it to me slowly."],
+    ["Oh! I think I know the answer now.", "Praise him.", [["good", "well done", "great", "proud", "excellent", "clever", "very"]], "Well done! I'm proud of you."],
+    ["Can I watch TV now?", "Say yes, when he finishes. Say for how long.", [["when", "after", "finish", "finished", "first", "yes", "minutes", "hour"]], "Yes, when you finish. You can watch for thirty minutes."]
+  ], "children"),
+  talk("day-7", "At the MP's office", "The road near your shop is bad. You visit the MP's office.", [
+    ["Good morning. This is the MP's office. How can I help you?", "Greet her. Say you want to talk about a problem in your area.", [["problem", "road", "talk", "speak", "report", "complain", "issue", "see", "about"]], "Good morning. I'd like to talk about a problem in our area."],
+    ["Of course. What is the problem?", "Tell her about the road.", [["road", "roads", "holes", "potholes", "street"]], "The road near my shop is very bad. It has many big holes."],
+    ["I'm sorry to hear that. How long has it been like this?", "Say how long.", [["since", "for", "ago", "year", "years", "month", "months", "week", "weeks", "started"]], "It has been like this for two years."],
+    ["How does it affect the people there?", "Say what happens, especially to children.", [["children", "child", "fall", "cars", "rain", "water", "people", "school", "dangerous", "accident", "accidents", "customers"]], "When it rains, children fall on their way to school."],
+    ["Thank you for telling us. I'll write a report.", "Ask when you will get an answer.", [["when", "how long", "what day", "how soon"]], "Thank you. When will we hear from you?"]
+  ], "community"),
+  talk("day-8", "Meeting the MP", "The MP comes to a meeting in your town. It is your turn to speak.", [
+    ["Yes, Madam. Please go ahead with your question.", "Greet the MP. Say your name and your work.", [["my name", "i am"], ["shop", "sell", "store", "trader", "work", "business"]], "Good afternoon, Honourable. My name is Efua and I have a shop here."],
+    ["You are welcome. What would you like to say?", "Say one thing your town needs.", [["need", "needs", "want", "water", "light", "lights", "road", "roads", "school", "clinic", "toilet", "market", "jobs"]], "We need street lights near the school."],
+    ["Why is this important to you?", "Give a reason. Use “because”.", [["because", "so that", "so"]], "It's important because our children walk home in the dark."],
+    ["I understand. We are looking for money for it.", "Ask what the plan is, or when it will start.", [["when", "what", "how", "which", "will"]], "When will the work start, please?"],
+    ["We hope to begin in March.", "Thank the MP. Say you will follow up.", [["thank", "thanks"]], "Thank you, Honourable. We will come back to you in March."]
+  ], "community")
+];
+
+const TALK_GROUPS = [["shop", "At your shop"], ["children", "Your children"], ["community", "Your community"], [undefined, "More people"]];
+
+// ---------- Writing ----------
+// "parts" is what a good message has: [what to write, words that show it is there, a way to begin].
+// The words follow the same rule as "keys" above.
+const task = (id, group, title, scene, parts, example) => ({ id, group, title, scene, parts: parts.map(([goal, keys, start]) => ({ goal, keys, start })), example });
+
+const WRITING = [
+  task("w-greet", "shop", "A morning message", "Write a good morning message to a customer who is also your friend.", [
+    ["Greet your friend", ["good morning", "hello", "hi", "dear"], "Good morning, "],
+    ["Ask how they are", ["how are", "how is", "hope you"], "How are you today? "],
+    ["Wish them a good day", ["nice day", "good day", "lovely day", "blessed day", "great day", "have a"], "Have a lovely day."]
+  ], "Good morning, Esi! How are you today? I hope the children are well. Have a lovely day."),
+  task("w-new", "shop", "New things in the shop", "Tell your customers what you have in the shop today.", [
+    ["Greet your customers", ["good morning", "hello", "dear", "hi", "good afternoon", "good evening"], "Good morning, dear customers. "],
+    ["Say what is new", ["new", "now have", "fresh", "we have", "i have", "arrived"], "We now have "],
+    ["Say the price", ["cedi", "cedis", "price", "each", "cost", "costs"], "They cost "],
+    ["Say when you are open", ["open", "close", "until"], "We are open from "]
+  ], "Good morning, dear customers. We now have fresh bread and new school bags. The bread is ten cedis and the bags are eighty cedis each. We are open from six in the morning until eight at night. You are all welcome."),
+  task("w-parent", "shop", "A message to a parent", "A child left something in your shop, or came with too little money. Write to the parent.", [
+    ["Greet the parent and say who you are", ["this is", "i am", "my name"], "Good afternoon. This is "],
+    ["Say what happened", ["came", "left", "forgot", "bought", "did not", "today", "yesterday"], "Your son came to my shop today and "],
+    ["Say what they should do", ["please", "can you", "could you"], "Please "],
+    ["Thank them", ["thank", "thanks"], "Thank you."]
+  ], "Good afternoon. This is Efua from the shop near the school. Your son came to my shop today and left his bag here. It is safe with me. Please come for it before eight tonight. Thank you."),
+  task("w-order", "shop", "Order from a supplier", "Your shop is running low. Write to the person who brings your goods.", [
+    ["Greet them", ["good morning", "good afternoon", "good evening", "hello", "dear", "hi"], "Good morning, "],
+    ["Say what you need and how many", ["need", "order", "want", "like", "send", "bring"], "I would like to order "],
+    ["Ask the price", ["how much", "price", "cost", "total"], "How much is everything? "],
+    ["Ask when it will come", ["when", "what time", "what day", "which day"], "When can you bring it?"]
+  ], "Good morning, Mr Boateng. I would like to order five boxes of biscuits, three boxes of sweets and ten packs of water. How much is everything? When can you bring it? I need it before Friday, please."),
+
+  task("w-child", "children", "A note for your child", "You are at the shop. Leave a note for your child to read after school.", [
+    ["Begin with your child's name", ["my dear", "dear", "hello", "hi", "darling"], "My dear "],
+    ["Say where the food is", ["food", "rice", "eat", "soup", "kitchen", "table", "stew"], "Your food is "],
+    ["Say what to do", ["please", "do your", "wash", "finish", "remember", "do not"], "Please "],
+    ["End with love", ["love", "proud", "see you"], "I love you. "]
+  ], "My dear Akua, welcome home. Your food is on the table. Please wash your hands and eat before you do your homework. I will be home at seven. I love you. Mum"),
+  task("w-proud", "children", "Tell your child you are proud", "Your child did something good. Write and say so.", [
+    ["Say you are proud", ["proud", "happy", "well done"], "I am very proud of you because "],
+    ["Say what your child did", ["because", "you helped", "you did", "you worked", "you passed", "you were", "you cleaned", "when you", "how you"], "You helped "],
+    ["Say how it made you feel", ["feel", "felt", "made me", "happy", "smile", "makes me"], "It made me "]
+  ], "My dear Kwame, I am very proud of you because you helped your little sister with her reading. You were kind and patient. It made me very happy. Well done, and keep it up!"),
+  task("w-teacher", "children", "A note to the teacher", "Your child cannot go to school today. Write to the teacher.", [
+    ["Greet the teacher", ["dear", "good morning", "hello"], "Dear Teacher, "],
+    ["Say who your child is", ["my son", "my daughter", "my child", "mother of", "mother", "parent"], "My daughter "],
+    ["Say why your child is not coming", ["because", "sick", "ill", "fever", "hospital", "clinic", "not well", "travel"], "cannot come to school today because "],
+    ["Ask about the work", ["homework", "work", "miss", "missed", "lesson", "lessons"], "Please send me the work that she will miss. "],
+    ["Thank the teacher", ["thank", "thanks"], "Thank you."]
+  ], "Dear Mrs Owusu, my daughter Akua cannot come to school today because she has a fever. I am taking her to the clinic this morning. Please send me the work that she will miss. I hope she can come back on Thursday. Thank you."),
+  task("w-rules", "children", "Rules at home", "Write clear rules for your children about phones, TV or work at home.", [
+    ["Say what the rules are about", ["rule", "rules", "from today", "everyone", "phone", "phones", "tv"], "These are our rules about "],
+    ["Say what they can do", ["you can", "you may"], "You can "],
+    ["Say what they must do", ["must", "have to", "finish", "before"], "You must "],
+    ["Give a reason", ["because", "so that", "so"], "This is because "]
+  ], "These are our rules about the phone. You can use it for one hour in the evening. You must finish your homework first. You must not take it to bed. This is because you need to sleep well for school."),
+
+  task("w-mp", "community", "A letter to your MP", "Something in your area needs fixing. Write to your MP. This is a long one, so take your time.", [
+    ["Begin with respect", ["dear", "honourable", "sir", "madam"], "Dear Honourable, \n\n"],
+    ["Say who you are and where you live", ["my name", "i am", "i live", "i sell"], "My name is … and I live in "],
+    ["Say why you are writing", ["i am writing", "writing to", "writing about", "to tell you"], "I am writing to you about "],
+    ["Say how long it has been a problem", ["for", "since", "ago", "years", "months", "weeks"], "It has been a problem for "],
+    ["Say how it hurts people", ["children", "people", "customers", "accident", "accidents", "dangerous", "sick", "fall", "we can not", "because of this"], "Because of this, "],
+    ["Ask for one clear thing", ["please", "could you", "we ask", "i ask", "would like"], "We ask you to please "],
+    ["End politely", ["thank", "yours", "sincerely", "faithfully", "forward to"], "\n\nYours sincerely, \n"]
+  ], "Dear Honourable,\n\nMy name is Efua Mensah and I live in your constituency. I have a small shop near the primary school.\n\nI am writing to you about the road in front of the school. It has been full of holes for two years. When it rains, the holes fill with water and nobody can see how deep they are. Because of this, children fall on their way to school, and cars drive close to them to avoid the holes. Last month a boy was hurt.\n\nWe ask you to please send someone to look at the road, and to tell us when it will be repaired. Many parents are worried and would be happy to meet you.\n\nThank you for your time. I look forward to hearing from you.\n\nYours sincerely,\nEfua Mensah"),
+  task("w-followup", "community", "Ask again, politely", "You wrote to the MP's office but nobody answered. Write again.", [
+    ["Say when you wrote before", ["wrote", "sent", "letter", "message"], "I wrote to you on "],
+    ["Remind them of the problem", ["about", "problem", "road", "water", "light", "lights"], "It was about "],
+    ["Say that nothing has changed", ["still", "not", "no answer", "nothing"], "The problem is still "],
+    ["Ask for an answer by a day", ["by", "before", "when", "please"], "Please let us know by "],
+    ["Thank them", ["thank", "thanks"], "Thank you."]
+  ], "Dear Honourable,\n\nI wrote to you on 3 March about the road near our primary school. I have not had an answer yet, and the road is still very bad. Now that the rains have started, it is getting worse.\n\nPlease let us know by the end of this month what will be done. I can also come to your office if that is easier.\n\nThank you.\nEfua Mensah"),
+  task("w-opinion", "community", "What I think", "Write what you think about something in your town or your country.", [
+    ["Say what you think", ["i think", "i believe", "in my opinion", "my view", "i feel"], "I think that "],
+    ["Give your first reason", ["because", "first", "one reason"], "The first reason is "],
+    ["Give an example from your life", ["for example", "in my", "last", "when i", "every day", "yesterday"], "For example, "],
+    ["Show the other side", ["but", "some people", "other people", "others", "however"], "Some people say "],
+    ["Say what should happen", ["should", "must", "need to", "needs to"], "We should "]
+  ], "I think that our town needs a better market. The first reason is that there is no shade, so the food spoils in the sun. For example, last week I lost half of my tomatoes. Some people say that a new market costs too much. I understand that, but we lose money every day. We should start with a simple roof and build the rest later."),
+  task("w-meeting", "community", "Invite people to a meeting", "Write to your neighbours about a meeting.", [
+    ["Greet everyone", ["dear", "good morning", "good evening", "hello", "good afternoon"], "Dear neighbours, "],
+    ["Say what the meeting is about", ["about", "to talk", "discuss"], "We will meet to talk about "],
+    ["Say the day and time", ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "tomorrow", "today", "at"], "The meeting is on Saturday at "],
+    ["Say the place", ["at the", "in the", "in front", "near", "place", "outside", "my house", "my shop"], "It is at "],
+    ["Ask them to come", ["please", "come", "join", "welcome"], "Please come and bring "]
+  ], "Dear neighbours, we will meet on Saturday at four in the afternoon to talk about the water problem. The meeting is in the church hall. Please come and bring your questions. If you cannot come, send me a message and I will share your views.")
+];
+
+const WRITING_GROUPS = [["shop", "At your shop"], ["children", "Your children"], ["community", "Your community"]];
+
+// Extra phrases from everyday life, shown first under "Useful English".
+const DAY_PHRASES = [
+  { title: "Greeting people at the shop", phrases: ["Good morning! How are you doing?", "Hello, my dear. Are you going to school?", "How is your mother?", "What would you like?", "That's five cedis, please.", "Here is your change.", "I'm sorry, we don't have any left.", "Have a good day at school!"] },
+  { title: "Talking to your children", phrases: ["Welcome home! How was school?", "Have you done your homework?", "Please wash your hands.", "Let me help you.", "Turn off the TV, please.", "It's time for bed.", "I'm proud of you.", "Tell me about your day."] },
+  { title: "Writing to your MP", phrases: ["I am writing to you about …", "It has been a problem for two years.", "Because of this, our children are not safe.", "Could you please tell us when the work will start?", "We would be grateful for your help.", "Thank you for your time.", "I look forward to hearing from you."] }
 ];
 
 // Questions for "Talk for one minute". Each has a few ways to begin.
