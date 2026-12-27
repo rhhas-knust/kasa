@@ -3,671 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F8F6F1" />
-  <meta name="description" content="Kasa — Staged English learning with two-way Twi and English translation, short stories, and read-aloud practice." />
+  <meta name="theme-color" content="#0F3D2E" />
+  <meta name="description" content="Kasa: learn English with short lessons, stories and conversations, and translate between Twi and English." />
   <title>Kasa — Learn English</title>
   <link rel="manifest" href="manifest.json" />
-  <style>
-    :root {
-      --bg: #F8F6F1;
-      --surface: #FFFFFF;
-      --surface-soft: #F3F0E9;
-      --border: #E2E0D8;
-      --ink: #232220;
-      --muted: #69655E;
-      --accent: #B5543A;
-      --accent-dark: #96422C;
-      --accent-soft: #F6EAE6;
-      --ok-bg: #EAF3EC;
-      --ok-ink: #234E31;
-      --warn-bg: #F5EFE3;
-      --warn-ink: #5A4520;
-      --skeleton-base: #EAE8E1;
-      --skeleton-shine: #F4F3EE;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-      --radius: 14px;
-      --radius-sm: 10px;
-      --tap-min: 48px;
-      --nav-h: 68px;
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: #EFECE5;
-      color: var(--ink);
-      font-family: var(--font);
-      min-height: 100%;
-    }
-
-    body {
-      display: flex;
-      justify-content: center;
-    }
-
-    .app-shell {
-      width: 100%;
-      max-width: 480px;
-      min-height: 100dvh;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      box-shadow: 0 0 24px rgba(0, 0, 0, 0.05);
-    }
-
-    .top-bar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 58px;
-    }
-
-    .brand { display: flex; align-items: center; gap: 10px; }
-
-    .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: var(--accent);
-      color: #FFFFFF;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 16px;
-    }
-
-    .brand-title {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 0;
-    }
-
-    .top-right { display: flex; align-items: center; gap: 6px; }
-
-    .streak-pill {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 6px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .icon-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--ink);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-    }
-
-    .icon-btn:active { background: var(--surface-soft); }
-
-    .status-banner {
-      display: none;
-      align-items: center;
-      padding: 9px 16px;
-      font-size: 13px;
-      line-height: 1.35;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .status-banner.visible { display: flex; }
-    .status-banner.offline { background: var(--warn-bg); color: var(--warn-ink); }
-    .status-banner.online { background: var(--ok-bg); color: var(--ok-ink); }
-
-    main {
-      flex: 1;
-      padding: 16px 16px calc(var(--nav-h) + 28px);
-    }
-
-    .screen { display: none; animation: fadeIn 160ms ease-out; }
-    .screen.active { display: block; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(3px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .section-heading {
-      font-size: 22px;
-      font-weight: 700;
-      margin: 2px 0 4px;
-      letter-spacing: -0.02em;
-    }
-
-    .section-sub {
-      font-size: 14px;
-      color: var(--muted);
-      margin: 0 0 16px;
-      line-height: 1.45;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-
-    .field-label {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin: 0 0 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    /* Buttons */
-    .btn {
-      min-height: var(--tap-min);
-      border-radius: 12px;
-      border: 1px solid transparent;
-      font-family: var(--font);
-      font-size: 16px;
-      font-weight: 600;
-      padding: 12px 16px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: background 150ms ease, opacity 150ms ease;
-    }
-
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-block { width: 100%; }
-    .btn-primary { background: var(--accent); color: #FFFFFF; }
-    .btn-primary:active { background: var(--accent-dark); }
-    .btn-secondary { background: #4F4B45; color: #FFFFFF; }
-    .btn-secondary:active { background: #3D3A35; }
-    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border); }
-    .btn-outline:active { background: var(--surface-soft); }
-    .btn-soft { background: var(--accent-soft); color: var(--accent); }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-
-    /* Language direction toggle */
-    .dir-toggle {
-      display: grid;
-      grid-template-columns: 1fr 48px 1fr;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 6px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-
-    .dir-label {
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--ink);
-      background: var(--surface-soft);
-      border-radius: 10px;
-      padding: 0 10px;
-      text-align: center;
-    }
-
-    .dir-label.active-accent {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .swap-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: background 150ms ease, transform 180ms ease;
-    }
-
-    .swap-btn:active {
-      background: var(--surface-soft);
-      transform: rotate(180deg);
-    }
-
-    /* Stage Path */
-    .stage-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-
-    .stage-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .stage-num {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      margin-bottom: 2px;
-    }
-
-    .stage-title { font-size: 18px; font-weight: 700; margin: 0 0 3px; }
-    .stage-desc { font-size: 13px; color: var(--muted); margin: 0; }
-
-    .badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .badge-done { background: var(--ok-bg); color: var(--ok-ink); }
-    .badge-open { background: var(--accent-soft); color: var(--accent); }
-
-    .lesson-list { display: flex; flex-direction: column; gap: 8px; }
-
-    /* Active Lesson View */
-    .back-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-    .progress-track { flex: 1; height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--accent); width: 20%; transition: width 220ms ease; }
-    .progress-label { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-    .prompt-en { font-size: 24px; font-weight: 700; line-height: 1.3; margin: 6px 0 8px; }
-
-
-    .option-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
-
-    .option-btn {
-      min-height: 52px;
-      width: 100%;
-      text-align: left;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      font-family: var(--font);
-      font-size: 16px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .option-btn.correct { background: var(--ok-bg); border-color: #234E31; color: var(--ok-ink); font-weight: 600; }
-    .option-btn.wrong { background: #FBECEA; border-color: #A63A2B; color: #8A2B1F; }
-
-    .feedback-box {
-      display: none;
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      line-height: 1.4;
-    }
-
-    .feedback-box.ok { display: block; background: var(--ok-bg); color: var(--ok-ink); }
-    .feedback-box.warn { display: block; background: var(--warn-bg); color: var(--warn-ink); }
-
-    .lesson-text { font-size: 16px; line-height: 1.5; color: var(--ink); margin: 0 0 12px; }
-    .unit > summary { list-style: none; cursor: pointer; margin-bottom: 0; }
-    .unit > summary::-webkit-details-marker { display: none; }
-    .unit[open] > summary { margin-bottom: 12px; }
-    .today { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
-    .today p { margin: 0; font-size: 14px; font-weight: 600; flex: 1 1 130px; }
-    .today ol { list-style: none; display: flex; gap: 5px; margin: 0; padding: 0; }
-    .today li { width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--border); color: var(--muted); }
-    .today li.on { background: #234E31; color: #FFFFFF; }
-    .today li.is-today { outline: 2px solid var(--accent); outline-offset: 1px; }
-    .starters { margin: 0 0 12px; padding-left: 20px; font-size: 16px; line-height: 1.6; }
-    .rec-audio { width: 100%; margin-top: 10px; }
-    .celebrate { animation: pop 500ms ease-out; }
-    @keyframes pop { 0% { transform: scale(0.4); } 65% { transform: scale(1.18); } 100% { transform: scale(1); } }
-    @media (prefers-reduced-motion: reduce) { .celebrate, .screen, .skeleton { animation: none; } }
-    .level-now { scroll-margin-top: 74px; margin-bottom: 18px; }
-    .level-banner { background: var(--accent); color: #FFFFFF; border-radius: var(--radius); padding: 14px 16px; }
-    .level-banner .stage-num, .level-banner .stage-desc { color: #FFFFFF; }
-    .level-locked { background: var(--surface-soft); box-shadow: none; }
-    .level-locked .stage-num, .level-locked .stage-title { color: var(--muted); }
-    .jump-btn { flex-shrink: 0; padding: 8px 14px; font-size: 15px; }
-    .path { list-style: none; margin: 0; padding: 20px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-    .path-step { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 168px; text-align: center; }
-    .path-step:nth-child(4n+2) { transform: translateX(56px); }
-    .path-step:nth-child(4n) { transform: translateX(-56px); }
-    .path-step button { width: 68px; height: 68px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); color: var(--accent-dark); display: grid; place-items: center; cursor: pointer; }
-    .path-step.done button { background: var(--ok-bg); border-color: #CFE3D4; color: var(--ok-ink); }
-    .path-step.next button { width: 80px; height: 80px; background: var(--accent); border-color: var(--accent); color: #FFFFFF; outline: 3px solid var(--accent-soft); outline-offset: 3px; }
-    .path-step.locked button { background: var(--border); color: var(--muted); cursor: default; }
-    .path-label { font-size: 15px; font-weight: 600; line-height: 1.3; }
-    .path-label b { display: block; color: var(--accent-dark); }
-    .path-step.locked .path-label { color: var(--muted); font-weight: 500; }
-    .end-mark { width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-soft); color: var(--muted); }
-    .end-mark.passed { background: var(--ok-bg); color: var(--ok-ink); }
-    .word-tile.wrong:disabled { background: #FBECEA; color: #8A2B1F; }
-    .story-card { display: block; width: 100%; text-align: left; font-family: var(--font); color: var(--ink); cursor: pointer; }
-    .option-btn:disabled { cursor: default; }
-    .option-btn.wrong:disabled { opacity: 0.75; }
-    .say-btn { display: flex; align-items: center; gap: 10px; }
-    .say-btn svg { color: var(--accent); }
-    .text-btn { background: none; border: none; color: var(--accent-dark); font-family: var(--font); font-size: 15px; font-weight: 600; min-height: var(--tap-min); padding: 0 4px; cursor: pointer; text-decoration: underline; }
-    .gap-space { display: inline-block; min-width: 76px; border-bottom: 3px solid var(--accent); color: var(--accent-dark); text-align: center; }
-    .speech-bubble { font-size: 21px; font-weight: 600; line-height: 1.35; margin: 0; padding: 14px 16px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px 14px 14px 4px; }
-    .tile-area { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; }
-    .tile-area.built { padding: 10px; margin-bottom: 14px; min-height: 72px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); }
-    .word-tile { min-height: var(--tap-min); padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); font-family: var(--font); font-size: 18px; font-weight: 600; cursor: pointer; }
-    .word-tile:disabled { cursor: default; background: var(--ok-bg); color: var(--ok-ink); }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    [hidden] { display: none !important; }
-
-    /* Read Aloud */
-    .speak-target { font-size: 26px; font-weight: 700; line-height: 1.35; text-align: center; margin: 10px 0; }
-    .word-chip { display: inline-block; padding: 2px 5px; margin: 1px; border-radius: 6px; }
-    .word-chip.matched { background: var(--ok-bg); color: var(--ok-ink); }
-    .word-chip.missed { background: var(--warn-bg); color: var(--warn-ink); }
-
-    .mic-btn {
-      min-height: 54px;
-      width: 100%;
-      border-radius: 14px;
-      border: none;
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 16px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-    .mic-btn.listening, .btn.listening { background: #234E31; color: #FFFFFF; }
-
-    /* Stories */
-    .story-passage { font-size: 18px; line-height: 1.65; color: var(--ink); margin: 8px 0 14px; }
-    .story-word { cursor: pointer; border-radius: 4px; padding: 1px 2px; transition: background 120ms ease; }
-    .story-word:hover, .story-word:active { background: var(--accent-soft); color: var(--accent-dark); }
-
-    .word-popover {
-      display: none;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      font-size: 14px;
-      margin-bottom: 12px;
-    }
-    .word-popover.open { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-
-    /* Translate */
-    textarea.twi-input {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: #FCFBF8;
-      color: var(--ink);
-      font-family: var(--font);
-      font-size: 20px;
-      line-height: 1.4;
-      padding: 12px 14px;
-      min-height: 92px;
-      resize: none;
-      outline: none;
-    }
-    textarea.twi-input:focus { border-color: var(--accent); background: #FFFFFF; }
-
-    .special-chars { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-
-    .char-chip {
-      min-width: 44px;
-      height: 40px;
-      padding: 0 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--ink);
-      font-size: 18px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .char-hint { font-size: 12px; color: var(--muted); margin-left: auto; }
-    .english-output { font-size: 26px; font-weight: 700; line-height: 1.3; margin: 4px 0 6px; word-break: break-word; }
-    .phonetic-text { font-size: 15px; color: var(--muted); margin: 0 0 12px; }
-    .save-row { margin-top: 10px; display: flex; gap: 8px; }
-
-    .category-select {
-      min-height: var(--tap-min);
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #FCFBF8;
-      color: var(--ink);
-      font-size: 15px;
-      padding: 0 12px;
-      font-family: var(--font);
-    }
-
-    /* Skeleton */
-    .skeleton {
-      background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.4s ease-in-out infinite;
-      border-radius: 8px;
-    }
-
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    .skel-line { height: 16px; margin-bottom: 10px; }
-    .skel-line.lg { height: 28px; width: 78%; }
-    .skel-line.md { height: 16px; width: 52%; }
-    .skel-btn { height: 48px; border-radius: 12px; }
-
-    /* Search & Phrasebook */
-    .search-box {
-      width: 100%;
-      min-height: var(--tap-min);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 16px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      outline: none;
-    }
-
-    .group-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--muted);
-      margin: 16px 0 8px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .phrase-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      box-shadow: var(--shadow);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .phrase-twi { font-size: 17px; font-weight: 700; margin: 0 0 3px; }
-    .phrase-en { font-size: 15px; color: var(--muted); margin: 0; }
-    .phrase-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-
-    .audio-circle {
-      width: 46px;
-      height: 46px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--ink);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-    }
-
-    .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 15px; }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(35, 34, 32, 0.35);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 40;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-sheet {
-      width: 100%;
-      max-width: 480px;
-      background: var(--surface);
-      border-top-left-radius: 18px;
-      border-top-right-radius: 18px;
-      padding: 18px 16px 26px;
-      border-top: 1px solid var(--border);
-    }
-
-    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .modal-title { font-size: 18px; font-weight: 700; margin: 0; }
-
-    .text-input {
-      width: 100%;
-      min-height: var(--tap-min);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 16px;
-      color: var(--ink);
-      background: #FCFBF8;
-      margin-bottom: 12px;
-    }
-
-    .helper-text { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 0 0 14px; }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      height: var(--nav-h);
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      z-index: 30;
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-family: var(--font);
-      font-size: 12px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-      min-height: 48px;
-    }
-
-    .nav-btn.active { color: var(--accent); }
-
-    .toast {
-      position: fixed;
-      bottom: calc(var(--nav-h) + 14px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--ink);
-      color: #FFFFFF;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 160ms ease;
-      z-index: 50;
-      white-space: nowrap;
-      max-width: calc(100vw - 32px);
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .toast.show { opacity: 1; }
-    svg { flex-shrink: 0; }
-  </style>
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preload" href="vendor/baloo-2.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app-shell">
     <header class="top-bar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">K</div>
-        <h1 class="brand-title">Kasa</h1>
+      <div class="bar-text">
+        <h1 id="barTitle">Kasa</h1>
+        <p id="barSub"></p>
       </div>
-      <div class="top-right">
-        <span id="headerPoints" class="streak-pill">Level 1</span>
-        <button class="icon-btn" id="openSettingsBtn" aria-label="Settings">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.26 1.3.73 1.77.47.47 1.11.73 1.77.73H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
-          </svg>
-        </button>
-      </div>
+      <span id="streakPill" class="streak-pill" hidden></span>
+      <button type="button" class="round-btn" id="openSettingsBtn" aria-label="You and your account">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-5 4-7 8-7s7 2 8 7"></path></svg>
+      </button>
     </header>
 
     <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
@@ -675,229 +30,204 @@
     </div>
 
     <main>
-      <!-- TAB 1: STAGED LEARNING PATH -->
-      <section id="screen-path" class="screen active" aria-label="Lessons">
+      <!-- ROAD: levels, and the player for lessons, tests, conversations and questions -->
+      <section id="screen-path" class="screen active" aria-label="Road">
         <div id="pathListView">
-          <h2 class="section-heading">Your lessons</h2>
-          <p class="section-sub">Finish each step to open the next one. Pass the test to reach a new level.</p>
-          <div id="stagesContainer"></div>
+          <div id="stagesContainer" class="road"></div>
         </div>
 
-        <div id="lessonPlayerView" style="display:none;">
-          <div class="back-row">
-            <button type="button" id="exitLessonBtn" class="icon-btn" aria-label="Back to lessons">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            </button>
-            <div class="progress-track">
-              <div id="lessonProgressFill" class="progress-fill"></div>
+        <div id="lessonPlayerView" hidden>
+          <div class="player-bar">
+            <div class="in">
+              <button type="button" id="exitLessonBtn" class="round-btn" aria-label="Close">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+              </button>
+              <div id="chatHead" class="chat-head" hidden></div>
+              <div class="progress-track"><div id="lessonProgressFill" class="progress-fill"></div></div>
+              <span id="lessonProgressText" class="progress-label"></span>
             </div>
-            <span id="lessonProgressText" class="progress-label">1 of 3</span>
           </div>
-
-          <div id="lessonCard" class="card"></div>
+          <div id="lessonCard" class="lesson"></div>
         </div>
       </section>
 
-      <!-- TAB 2: ENGLISH STORIES -->
-      <section id="screen-stories" class="screen" aria-label="Stories">
-        <div id="storiesListView">
-          <h2 class="section-heading">Stories</h2>
-          <p class="section-sub">Read short English stories, listen aloud, tap a word to see what it means, and answer the questions.</p>
-          <div id="storiesList"></div>
-        </div>
-
-        <div id="storyReaderView" style="display:none;">
-          <div class="back-row">
-            <button type="button" id="exitStoryBtn" class="icon-btn" aria-label="Back to stories">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      <!-- PEOPLE: the question of the day and the conversations -->
+      <section id="screen-speak" class="screen" aria-label="People">
+        <div id="peopleView" class="page"></div>
+        <div id="topicView" class="topic-view" hidden>
+          <div class="in">
+            <button type="button" id="exitTopicBtn" class="round-btn" aria-label="Close">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
             </button>
-            <h2 id="storyReaderTitle" class="section-heading" style="font-size:19px;margin:0;">Story</h2>
+            <div id="topicCard"></div>
           </div>
+        </div>
+      </section>
 
-          <div class="card">
-            <div class="field-label">
-              <span>Read &amp; Listen</span>
-              <span style="text-transform:none;letter-spacing:0;font-weight:500;">Tap any word for help</span>
+      <!-- STORIES -->
+      <section id="screen-stories" class="screen" aria-label="Stories">
+        <div id="storiesListView" class="page"></div>
+        <div id="storyReaderView" hidden>
+          <div class="player-bar">
+            <div class="in">
+              <button type="button" id="exitStoryBtn" class="round-btn" aria-label="Close">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+              </button>
+              <span class="step-label">Tap a word to see what it means</span>
             </div>
+          </div>
+          <div id="storyScene" class="story-scene"></div>
+          <article class="reader">
+            <h1 id="storyReaderTitle"></h1>
+            <p id="storyPassage" class="story-passage"></p>
+          </article>
+          <div class="lesson-foot reader-foot">
             <div id="wordPopover" class="word-popover" role="status">
               <span id="wordPopoverText"></span>
-              <button type="button" id="wordPopoverListen" class="char-chip" style="height:36px;font-size:14px;">Hear</button>
+              <button type="button" id="wordPopoverListen" class="btn">Hear</button>
             </div>
-            <p id="storyPassage" class="story-passage"></p>
             <div class="btn-row">
-              <button type="button" id="storyListenBtn" class="btn btn-primary">Listen</button>
-              <button type="button" id="storySlowBtn" class="btn btn-secondary">Slow</button>
+              <button type="button" id="storyListenBtn" class="btn">Listen</button>
+              <button type="button" id="storySlowBtn" class="btn">Slow</button>
             </div>
-            <button type="button" id="storyAloudBtn" class="btn btn-outline btn-block" style="margin-top:10px;">Read it aloud, one sentence at a time</button>
-          </div>
-
-          <div class="card">
-            <div class="field-label"><span>Quick Questions</span></div>
-            <div id="storyQuestions"></div>
-            <div id="storyScoreFeedback" class="feedback-box" role="status"></div>
-            <button type="button" id="storyDoneBtn" class="btn btn-primary btn-block" style="margin-top:12px;" hidden>Back to lessons</button>
+            <button type="button" id="storyReadBtn" class="btn btn-primary btn-block">I read it</button>
           </div>
         </div>
       </section>
 
-      <section id="screen-speak" class="screen" aria-label="Speak">
-        <h2 class="section-heading">Speak</h2>
-        <p class="section-sub">The best way to speak better is to speak every day.</p>
-        <div id="topicCard" class="card"></div>
-        <div class="group-title"><span>Conversations</span></div>
-        <div id="talksList"></div>
-      </section>
-
-      <!-- TAB 3: TWO-WAY TRANSLATE (TWI ⇄ ENGLISH) -->
+      <!-- TRANSLATE -->
       <section id="screen-translate" class="screen" aria-label="Translate">
-        <h2 class="section-heading">Translate</h2>
-        <p id="translateSub" class="section-sub">Switch between Twi → English and English → Twi at any time.</p>
+        <div class="page">
+          <div class="dir-toggle" role="group" aria-label="Translation direction">
+            <div id="sourceLangBadge" class="dir-label">Twi</div>
+            <button type="button" id="swapLangBtn" class="round-btn swap-btn" aria-label="Swap the languages">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"></path></svg>
+            </button>
+            <div id="targetLangBadge" class="dir-label">English</div>
+          </div>
 
-        <div class="dir-toggle" role="group" aria-label="Translation direction">
-          <div id="sourceLangBadge" class="dir-label active-accent">Twi</div>
-          <button type="button" id="swapLangBtn" class="swap-btn" aria-label="Swap translation direction">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="17 1 21 5 17 9"></polyline>
-              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
-              <polyline points="7 23 3 19 7 15"></polyline>
-              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
-            </svg>
-          </button>
-          <div id="targetLangBadge" class="dir-label">English</div>
-        </div>
+          <label for="sourceInput" id="inputLangLabel" class="sr-only">Twi</label>
+          <textarea id="sourceInput" class="twi-input" placeholder="Wo ho te sɛn?" rows="3" autocapitalize="sentences"></textarea>
+          <div class="input-tools">
+            <div id="twiCharsRow" class="special-chars" role="group" aria-label="Twi letters">
+              <button type="button" class="char-chip" data-char="ɛ">ɛ</button>
+              <button type="button" class="char-chip" data-char="ɔ">ɔ</button>
+              <button type="button" class="char-chip" data-char="Ɛ">Ɛ</button>
+              <button type="button" class="char-chip" data-char="Ɔ">Ɔ</button>
+            </div>
+            <button type="button" id="clearInputBtn" class="text-btn">Clear</button>
+          </div>
+          <div class="stack">
+            <button type="button" id="twiMicBtn" class="btn btn-block" style="display:none;">Speak Twi</button>
+            <button type="button" id="translateBtn" class="btn btn-primary btn-block">Translate to English</button>
+          </div>
 
-        <div class="card">
-          <div class="field-label">
-            <span id="inputLangLabel">Twi</span>
-            <button type="button" id="clearInputBtn" style="background:none;border:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;padding:4px 6px;">Clear</button>
+          <div id="translateSkeleton" class="panel" style="display:none;" aria-hidden="true">
+            <div class="skeleton-block" style="width:70%;height:30px;"></div>
+            <div class="skeleton-block" style="width:45%;"></div>
+            <div class="skeleton-block" style="height:56px;margin:0;"></div>
           </div>
-          <textarea id="sourceInput" class="twi-input" placeholder="e.g. Wo ho te sɛn?" rows="3" autocapitalize="sentences"></textarea>
-          <div id="twiCharsRow" class="special-chars" aria-label="Twi characters">
-            <button type="button" class="char-chip" data-char="ɛ">ɛ</button>
-            <button type="button" class="char-chip" data-char="ɔ">ɔ</button>
-            <button type="button" class="char-chip" data-char="Ɛ">Ɛ</button>
-            <button type="button" class="char-chip" data-char="Ɔ">Ɔ</button>
-            <span class="char-hint">Tap to insert</span>
-          </div>
-          <button type="button" id="twiMicBtn" class="btn btn-outline btn-block" style="display:none;margin-top:12px;">Speak Twi</button>
-          <button type="button" id="translateBtn" class="btn btn-primary btn-block" style="margin-top:12px;">
-            Translate to English
-          </button>
-        </div>
 
-        <div id="modelsCard" class="card" style="display:none;">
-          <div class="field-label"><span>Use without internet</span></div>
-          <p class="helper-text">Download once, then translate and speak Twi on this phone. Wi-Fi is best. The Twi you speak here is turned into text on your device.</p>
-          <div id="modelsList"></div>
-        </div>
+          <div id="outputCard" class="panel" style="display:none;">
+            <p class="small"><span id="outputLangLabel">English</span> · <span id="outputSource"></span></p>
+            <p id="translatedOutput" class="english-output"></p>
+            <p id="sourceEchoOutput" class="phonetic-text"></p>
+            <div id="audioButtonsRow" class="btn-row">
+              <button type="button" id="listenBtn" class="btn">Listen</button>
+              <button type="button" id="slowBtn" class="btn">Slow</button>
+            </div>
+            <div class="save-row">
+              <select id="categorySelect" class="category-select" aria-label="Phrase group">
+                <option value="Greetings">Greetings</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Everyday">Everyday</option>
+                <option value="Family">Family</option>
+              </select>
+              <button type="button" id="savePhraseBtn" class="btn">Save</button>
+            </div>
+            <button type="button" id="suggestBtn" class="text-btn" aria-expanded="false" aria-controls="suggestForm">Suggest a better translation</button>
+            <form id="suggestForm" class="stack" style="display:none;">
+              <label for="suggestInput">Your translation</label>
+              <textarea id="suggestInput" class="twi-input" rows="2" maxlength="1000" required></textarea>
+              <p class="helper-text">This sends the original sentence and your translation to the Kasa team, who may use them to improve the translator. Please leave out names and private details. <a href="privacy.html">Privacy</a></p>
+              <button type="submit" id="suggestSendBtn" class="btn btn-primary btn-block">Send suggestion</button>
+            </form>
+          </div>
 
-        <div id="translateSkeleton" class="card" style="display:none;" aria-hidden="true">
-          <div class="skel-line md"></div>
-          <div class="skel-line lg"></div>
-          <div class="skel-line md" style="width:38%; margin-bottom:16px;"></div>
-          <div class="btn-row" style="margin-top:0;">
-            <div class="skel-btn"></div>
-            <div class="skel-btn"></div>
-          </div>
-        </div>
+          <h2 class="list-title">Phrases to keep</h2>
+          <button type="button" id="openPhrasesBtn" class="btn btn-block">Open my phrases</button>
 
-        <div id="outputCard" class="card">
-          <div class="field-label">
-            <span id="outputLangLabel">English</span>
-            <span id="outputSource" style="font-weight:500;text-transform:none;letter-spacing:0;">Starter phrase</span>
+          <div id="modelsCard" style="display:none;">
+            <h2 class="list-title">Translate without internet</h2>
+            <p class="helper-text">Download once, then translate and speak Twi on this phone. Wi-Fi is best. The Twi you speak here is turned into text on your phone.</p>
+            <div id="modelsList"></div>
           </div>
-          <p id="translatedOutput" class="english-output">How are you?</p>
-          <p id="sourceEchoOutput" class="phonetic-text">Wo ho te sɛn?</p>
-          <div id="audioButtonsRow" class="btn-row">
-            <button type="button" id="listenBtn" class="btn btn-primary">Listen</button>
-            <button type="button" id="slowBtn" class="btn btn-secondary">Slow</button>
-          </div>
-          <div class="save-row">
-            <select id="categorySelect" class="category-select" aria-label="Phrase category">
-              <option value="Greetings">Greetings</option>
-              <option value="Shopping">Shopping</option>
-              <option value="Everyday">Everyday</option>
-              <option value="Family">Family</option>
-            </select>
-            <button type="button" id="savePhraseBtn" class="btn btn-outline" style="flex:1;">Save to Phrases</button>
-          </div>
-          <button type="button" id="suggestBtn" class="btn btn-soft btn-block" style="margin-top:12px;" aria-expanded="false" aria-controls="suggestForm">Suggest a better translation</button>
-          <form id="suggestForm" style="display:none;margin-top:12px;">
-            <label for="suggestInput" class="field-label" style="margin-bottom:6px;">Your translation</label>
-            <textarea id="suggestInput" class="twi-input" rows="2" maxlength="1000" required></textarea>
-            <p class="helper-text" style="margin-top:8px;">This sends the original sentence and your translation to the Kasa team, who may use them to improve the translator. Please leave out names and private details. <a href="privacy.html">Privacy</a></p>
-            <button type="submit" id="suggestSendBtn" class="btn btn-primary btn-block">Send suggestion</button>
-          </form>
         </div>
       </section>
 
-      <!-- TAB 4: MY PHRASES -->
-      <section id="screen-phrases" class="screen" aria-label="My Phrases">
-        <h2 class="section-heading">Phrases</h2>
-        <p class="section-sub">Tap a phrase to hear it. Everything here works without the internet.</p>
-        <input type="search" id="searchPhrases" class="search-box" placeholder="Search, e.g. morning" aria-label="Search phrases" />
-        <div id="phrasesSkeleton" style="display:none;" aria-hidden="true">
-          <div class="card"><div class="skel-line md"></div><div class="skel-line" style="width:65%;margin-bottom:0;"></div></div>
-          <div class="card"><div class="skel-line md"></div><div class="skel-line" style="width:55%;margin-bottom:0;"></div></div>
+      <!-- PHRASES, opened from Translate -->
+      <section id="screen-phrases" class="screen" aria-label="My phrases">
+        <div class="page">
+          <button type="button" id="backToTranslateBtn" class="text-btn">Back to Translate</button>
+          <input type="search" id="searchPhrases" class="search-box" placeholder="Search" aria-label="Search phrases" />
+          <div id="phrasesList"></div>
         </div>
-        <div id="phrasesList"></div>
       </section>
     </main>
 
-    <!-- Bottom Navigation -->
-    <nav class="bottom-nav" aria-label="Primary navigation">
+    <nav class="main-nav" aria-label="Main">
+      <strong class="nav-brand">Kasa</strong>
       <button type="button" class="nav-btn active" data-screen="path" aria-current="page">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg>
-        Lessons
-      </button>
-      <button type="button" class="nav-btn" data-screen="stories">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-        Stories
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21 10.500 3M16 21 13.500 3M12 6v2M12 12v2M12 18v2"></path></svg>
+        Road
       </button>
       <button type="button" class="nav-btn" data-screen="speak">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
-        Speak
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"></path></svg>
+        People
+      </button>
+      <button type="button" class="nav-btn" data-screen="stories">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"></path></svg>
+        Stories
       </button>
       <button type="button" class="nav-btn" data-screen="translate">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"></path></svg>
         Translate
-      </button>
-      <button type="button" class="nav-btn" data-screen="phrases">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        Phrases
       </button>
     </nav>
 
-    <!-- Settings Modal -->
     <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="modal-sheet">
         <div class="modal-header">
-          <h3 id="settingsTitle" class="modal-title">Settings</h3>
-          <button type="button" id="closeSettingsBtn" class="icon-btn" aria-label="Close">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <h2 id="settingsTitle">You</h2>
+          <button type="button" id="closeSettingsBtn" class="round-btn" aria-label="Close">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
           </button>
         </div>
-        <div class="field-label" style="margin-bottom:6px;">Account</div>
-        <div id="signedOutBox">
-          <p class="helper-text">Sign in to keep your progress and saved phrases when you change phones. Kasa works without an account too.</p>
-          <button type="button" id="googleBtn" class="btn btn-outline btn-block" style="display:none;margin-bottom:20px;">
-            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path></svg>
-            Continue with Google
-          </button>
-          <p id="signInNote" class="helper-text" style="margin-bottom:20px;" aria-live="polite"></p>
+        <div class="stack">
+          <div id="settingsDays"></div>
+          <div id="signedOutBox" class="stack">
+            <p>Sign in to keep your progress when you change phones. Kasa works without an account too.</p>
+            <button type="button" id="googleBtn" class="btn btn-block" style="display:none;">
+              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path></svg>
+              Continue with Google
+            </button>
+            <p id="signInNote" class="helper-text" aria-live="polite"></p>
+          </div>
+          <div id="signedInBox" class="stack" style="display:none;">
+            <p><strong id="accountEmail"></strong><br><span id="syncStatus" aria-live="polite"></span></p>
+            <button type="button" id="signOutBtn" class="btn btn-block">Sign out</button>
+            <button type="button" id="deleteAccountBtn" class="text-btn">Delete my account</button>
+          </div>
+          <a href="privacy.html">Privacy</a>
+          <details class="more">
+            <summary>Translation server</summary>
+            <div class="stack">
+              <label for="apiUrlInput" class="helper-text">Leave this empty unless you run your own Kasa translation server.</label>
+              <input type="url" id="apiUrlInput" class="text-input" placeholder="https://" />
+              <button type="button" id="saveSettingsBtn" class="btn btn-block">Save</button>
+            </div>
+          </details>
         </div>
-        <div id="signedInBox" style="display:none;">
-          <p class="helper-text"><strong id="accountEmail"></strong><br><span id="syncStatus" aria-live="polite"></span></p>
-          <button type="button" id="signOutBtn" class="btn btn-outline btn-block" style="margin-bottom:10px;">Sign out</button>
-          <button type="button" id="deleteAccountBtn" class="btn btn-block" style="margin-bottom:20px;background:none;color:var(--accent-dark);">Delete my account</button>
-        </div>
-        <label for="apiUrlInput" class="field-label" style="margin-bottom:6px;">Translation server (optional)</label>
-        <input type="url" id="apiUrlInput" class="text-input" placeholder="https://" />
-        <p class="helper-text">
-          Most people can leave this empty. Add an address only if you run your own Kasa translation server.
-        </p>
-        <button type="button" id="saveSettingsBtn" class="btn btn-primary btn-block">Save settings</button>
-        <p class="helper-text" style="margin:14px 0 0;text-align:center;"><a href="privacy.html" style="color:var(--accent-dark);display:inline-block;padding:10px;">Privacy</a></p>
       </div>
     </div>
 
@@ -905,6 +235,7 @@
   </div>
 
   <script src="course.js"></script>
+  <script src="art.js"></script>
   <script>
     const STORAGE_KEYS = {
       phrases: "kasa_v3_saved_phrases",
@@ -957,8 +288,7 @@
 
     function saveProgress() {
       localStorage.setItem(STORAGE_KEYS.progress, JSON.stringify(progress));
-      const level = currentLevel();
-      document.getElementById("headerPoints").textContent = level < STAGES.length ? STAGES[level].num : "All levels done";
+      updateBar();
     }
 
     function buildInitialCache(list) {
@@ -1020,22 +350,28 @@
     // ---------- Speech Synthesis (British English) ----------
     const splitSentences = (text) => (text.match(/.+?(?:[.!?]+[”"]?(?=\s|$)|$)/g) || []).map((s) => s.trim());
 
-    function speakEnglish(text, rate = 1.0) {
+    // onSentence, if given, is called with the number of each sentence as it starts, and with -1 at the end.
+    function speakEnglish(text, rate = 1.0, onSentence) {
       if (!("speechSynthesis" in window)) {
         showToast("Audio playback is not available on this device.");
         return;
       }
       window.speechSynthesis.cancel();
+      markSentence(-1);
       const voices = window.speechSynthesis.getVoices();
       const gb = voices.find((v) => v.lang.replace("_", "-") === "en-GB") || voices.find((v) => v.lang.startsWith("en"));
       // One sentence at a time: some phones stop speaking part-way through long text.
-      for (const sentence of splitSentences(text)) {
+      splitSentences(text).forEach((sentence, i, all) => {
         const u = new SpeechSynthesisUtterance(sentence);
         u.lang = "en-GB";
         u.rate = rate;
         if (gb) u.voice = gb;
+        if (onSentence) {
+          u.onstart = () => onSentence(i);
+          if (i === all.length - 1) u.onend = () => onSentence(-1);
+        }
         window.speechSynthesis.speak(u);
-      }
+      });
     }
 
     // ---------- Navigation ----------
@@ -1044,12 +380,41 @@
 
     function switchScreen(name) {
       stopAudio();
+      setFocus(false);
       screens.forEach((s) => s.classList.toggle("active", s.id === `screen-${name}`));
-      markTab(name);
-      if (name === "path" && !activeLesson) renderStages();
+      markTab(name === "phrases" ? "translate" : name);
+      updateBar();
+      window.scrollTo(0, 0);
+      if (name === "path") renderStages({ scroll: true });
       if (name === "stories") renderStoriesList();
       if (name === "speak") renderSpeak();
-      if (name === "phrases") showPhrasesWithSkeleton();
+      if (name === "phrases") renderPhrases(searchPhrases.value);
+    }
+
+    // Hides the top bar and tabs while a lesson, story or conversation is open.
+    function setFocus(on) {
+      document.body.classList.toggle("focus", on);
+      if (!on) document.body.classList.remove("chatting");
+    }
+
+    function updateBar() {
+      const name = document.querySelector(".screen.active").id.replace("screen-", "");
+      const stage = STAGES[currentLevel()];
+      const steps = stage ? levelSteps(stage) : [];
+      const [title, sub] = {
+        path: () => (stage ? [stage.title, `${stage.num}. ${steps.filter((s) => s.done).length} of ${steps.length} stops done`] : ["All levels done", "Practise any level again"]),
+        speak: () => ["People", "Practise speaking"],
+        stories: () => ["Stories", `${progress.completedStories.length} of ${STORIES.length} read`],
+        translate: () => ["Translate", "Twi and English"],
+        phrases: () => ["My phrases", "Tap one to hear it"]
+      }[name]();
+      document.getElementById("barTitle").textContent = title;
+      document.getElementById("barSub").textContent = sub;
+      const row = streak();
+      const pill = document.getElementById("streakPill");
+      pill.hidden = row < 1;
+      pill.textContent = row === 1 ? "1 day" : `${row} days`;
+      pill.setAttribute("aria-label", row === 1 ? "1 day of practice" : `${row} days in a row`);
     }
 
     function markTab(name) {
@@ -1063,7 +428,7 @@
 
     navButtons.forEach((btn) => btn.addEventListener("click", () => switchScreen(btn.dataset.screen)));
 
-    // ---------- TAB 1: PATH & LESSONS ----------
+    // ---------- ROAD AND LESSONS ----------
     const pathListView = document.getElementById("pathListView");
     const lessonPlayerView = document.getElementById("lessonPlayerView");
     const stagesContainer = document.getElementById("stagesContainer");
@@ -1112,6 +477,7 @@
     }
 
     function recordStepResult(key, right) {
+      if (!key) return; // questions about a story are not repeated
       const review = loadJSON(STORAGE_KEYS.review, {});
       if (!right) review[key] = { level: 0, due: Date.now() };
       else if (review[key] && review[key].due <= Date.now()) {
@@ -1136,11 +502,11 @@
     function levelSteps(stage) {
       const lessons = stage.lessons.map((l) => ({ type: "lesson", id: l.id, title: l.title, done: progress.completedLessons.includes(l.id) }));
       const stories = STORIES.filter((s) => s.stage === stage.num).slice(0, 2)
-        .map((s) => ({ type: "story", id: s.id, title: `Story: ${s.title}`, done: progress.completedStories.includes(s.id) }));
+        .map((s) => ({ type: "story", id: s.id, title: s.title, done: progress.completedStories.includes(s.id) }));
       const conversation = TALKS[STAGES.indexOf(stage)];
       return [
         lessons[0], lessons[1], stories[0], lessons[2], lessons[3], stories[1],
-        { type: "talk", id: conversation.id, title: `Talk: ${conversation.title}`, done: progress.completedTalks.includes(conversation.id) },
+        { type: "talk", id: conversation.id, title: conversation.title, done: progress.completedTalks.includes(conversation.id) },
         { type: "test", id: stage.id, title: `${stage.num} test`, done: levelPassed(stage) }
       ];
     }
@@ -1179,7 +545,7 @@
       const dots = [6, 5, 4, 3, 2, 1, 0].map((n) => {
         const date = daysAgo(n);
         const on = progress.days.includes(dayId(date));
-        return `<li class="${on ? "on" : ""} ${n ? "" : "is-today"}"><span class="sr-only">${date.toLocaleDateString("en-GB", { weekday: "long" })}, ${on ? "practised" : "no practice"}</span><span aria-hidden="true">${date.toLocaleDateString("en-GB", { weekday: "narrow" })}</span></li>`;
+        return `<li class="${on ? "on" : ""} ${n ? "" : "is-today"}"><span class="sr-only">${date.toLocaleDateString("en-GB", { weekday: "long" })}, ${on ? "practised" : "no practice"}</span><span class="dot" aria-hidden="true">${on ? icon(TICK, 20) : ""}</span><span aria-hidden="true">${date.toLocaleDateString("en-GB", { weekday: "narrow" })}</span></li>`;
       }).join("");
       return `<div class="today"><p>${text}</p><ol>${dots}</ol></div>`;
     }
@@ -1193,85 +559,98 @@
       if (step.type === "lesson") startLesson(step.id);
       else if (step.type === "test") startTest(STAGES.find((s) => s.id === step.id));
       else if (step.type === "talk") startTalk(step.id);
-      else { switchScreen("stories"); openStory(step.id); window.scrollTo(0, 0); }
+      else { switchScreen("stories"); openStory(step.id, "path"); }
     }
 
-    const icon = (paths) => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    const icon = (paths, size = 34) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    const TICK = '<path d="m5 12 5 5 9-10"></path>';
+    const MIC = '<rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path>';
     const STEP_ICONS = {
-      done: icon('<polyline points="20 6 9 17 4 12"></polyline>'),
-      locked: icon('<rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>'),
-      lesson: icon('<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"></path>'),
-      story: icon('<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"></path>'),
-      talk: icon('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line>'),
-      test: icon('<path d="M5 21V4"></path><path d="M5 4h13l-3 4.5L18 13H5"></path>')
+      done: icon(TICK),
+      lesson: icon('<path d="M12 5v14M5 12h14" stroke="none"></path><path d="M4 20l1.500-5L16 4.500l3.500 3.500L9 18.500z"></path>'),
+      story: icon('<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"></path>'),
+      test: icon('<path d="M5 21V4h13l-3 4.500 3 4.500H5"></path>')
     };
+    const STEP_KINDS = { lesson: "Lesson", story: "Story", talk: "Conversation", test: "Test" };
+
+    // The road winds from side to side, with one stop on each bend.
+    const ROAD_STEP = 152;
+    const roadWidth = () => Math.min(document.querySelector("main").clientWidth, 640);
+
+    function roadLine(points, height) {
+      const w = roadWidth();
+      let d = `M${w / 2} -4`;
+      let [px, py] = [w / 2, -4];
+      for (const [x, y] of [...points, [w / 2, height + 4]]) {
+        const mid = (py + y) / 2;
+        d += ` C${px} ${mid} ${x} ${mid} ${x} ${y}`;
+        [px, py] = [x, y];
+      }
+      return `<svg class="road-line" width="${w}" height="${height}" viewBox="0 0 ${w} ${height}" aria-hidden="true"><path d="${d}" fill="none" stroke="#e7d5a0" stroke-width="54"></path><path d="${d}" fill="none" stroke="#fff8e7" stroke-width="4" stroke-dasharray="14 16"></path></svg>`;
+    }
 
     function pathHTML(stage) {
       const steps = levelSteps(stage);
+      const level = STAGES.indexOf(stage);
       const nextIndex = levelPassed(stage) ? -1 : steps.findIndex((step) => !step.done);
-      return `<ol class="path">${steps.map((step, i) => {
+      const w = roadWidth();
+      const edge = Math.max(70, w * 0.2);
+      const points = steps.map((_, i) => [i % 2 ? w - edge : edge, 96 + i * ROAD_STEP]);
+      const height = 96 + steps.length * ROAD_STEP - 40;
+      const room = w - edge - 74;
+      const views = [LEVEL_PLACES[level], "palm", LEVEL_PLACES[level], "bush"];
+
+      const stops = steps.map((step, i) => {
+        const [x, y] = points[i];
         const isNext = i === nextIndex;
         const locked = !step.done && !isNext && !levelPassed(stage);
         const state = step.done ? "done" : locked ? "locked" : isNext ? "next" : "open";
-        const spoken = { done: "finished", locked: "locked", next: "start here", open: "not finished" }[state];
+        const spoken = { done: "finished", locked: "opens later", next: "start here", open: "not finished" }[state];
+        const picture = step.type === "talk" ? personSVG(PEOPLE[level]) : STEP_ICONS[step.done ? "done" : step.type];
+        const text = isNext
+          ? `<div class="next-card" style="width:${Math.min(room, 290)}px"><p class="kind">${STEP_KINDS[step.type]}</p><p>${escapeHTML(step.title)}</p><button type="button" class="btn btn-primary btn-block" data-step="${stage.id}:${i}" tabindex="-1" aria-hidden="true">Start</button></div>`
+          : `<span class="path-label" style="max-width:${Math.min(room - 66, 250)}px" aria-hidden="true">${escapeHTML(step.title)}</span>`;
         return `
-          <li class="path-step ${state}">
-            <button type="button" data-step="${stage.id}:${i}" aria-disabled="${locked}" aria-label="${escapeHTML(step.title)}, ${spoken}">${STEP_ICONS[step.done ? "done" : locked ? "locked" : step.type]}</button>
-            <span class="path-label">${isNext ? "<b>Start</b>" : ""}${escapeHTML(step.title)}</span>
+          <li class="path-step ${state} stop-${step.type} ${i % 2 ? "right" : "left"}" style="left:${x}px;top:${y}px">
+            <button type="button" data-step="${stage.id}:${i}" aria-disabled="${locked}" aria-label="${STEP_KINDS[step.type]}: ${escapeHTML(step.title)}, ${spoken}">${picture}</button>
+            ${step.type === "talk" && step.done ? `<span class="tick">${icon(TICK, 20)}</span>` : ""}
+            ${text}
           </li>`;
-      }).join("")}</ol>`;
+      }).join("");
+      const size = w > 560 ? 104 : 62;
+      const scenery = points.map(([x, y], i) => (i === nextIndex ? "" : `<div class="scenery" style="left:${x < w / 2 ? w - size / 2 - 10 : size / 2 + 10}px;top:${y + 6}px;width:${size}px">${placeSVG(views[i % views.length])}</div>`)).join("");
+      return `<div class="road-wrap" style="height:${height}px">${roadLine(points, height)}${scenery}<ol class="path">${stops}</ol></div>`;
     }
 
-    // With scroll: true, brings the learner's current level into view.
+    // With scroll: true, brings the learner's next stop into view.
     function renderStages({ scroll = false } = {}) {
-      pathListView.style.display = "block";
-      lessonPlayerView.style.display = "none";
+      pathListView.hidden = false;
+      lessonPlayerView.hidden = true;
       activeLesson = null;
+      updateBar();
 
       const level = currentLevel();
-      const due = dueReviews().length;
-      const reviewHTML = due ? `
-        <button type="button" id="reviewBtn" class="btn btn-soft btn-block" style="margin:12px 0 0;">
-          Review ${due === 1 ? "1 mistake" : `${Math.min(due, REVIEW_MAX)} mistakes`}
-        </button>` : "";
-      const finishedHTML = level < STAGES.length ? "" : `
-        <div class="card" id="currentLevel">
-          ${todayHTML()}
-          <h3 class="stage-title">You have passed every level</h3>
-          <p class="stage-desc">Well done. Open any level to practise it again.</p>
-        </div>`;
+      const due = Math.min(dueReviews().length, REVIEW_MAX);
+      const reviewHTML = due ? `<div class="review-row"><button type="button" id="reviewBtn" class="btn btn-block">Fix ${due === 1 ? "1 mistake" : `${due} mistakes`}</button></div>` : "";
+      const straight = (html) => `<div class="road-wrap straight">${roadLine([], 260)}${html}</div>`;
 
       stagesContainer.innerHTML = STAGES.map((stage, i) => {
-        const heading = `
-          <div>
-            <div class="stage-num">${escapeHTML(stage.num)}</div>
-            <h3 class="stage-title">${escapeHTML(stage.title)}</h3>
-            <p class="stage-desc">${escapeHTML(stage.desc)}</p>
+        const sign = (extra) => `
+          <div class="town-row">${placeSVG(LEVEL_PLACES[i])}
+            <div class="town-sign"><p class="num">${escapeHTML(stage.num)}</p><h2>${escapeHTML(stage.title)}</h2>${extra}</div>
           </div>`;
         if (i < level) return `
-          <details class="stage-card unit">
-            <summary class="stage-header">${heading}<span class="badge badge-done">Passed</span></summary>
+          <details class="town">
+            <summary>${straight(sign(`<span class="passed">${icon(TICK, 22)}Passed</span>`))}</summary>
             ${pathHTML(stage)}
           </details>`;
-        if (i === level) return `
-          <section class="level-now" id="currentLevel" aria-label="${escapeHTML(stage.num)}">
-            ${todayHTML()}
-            <div class="level-banner">${heading}</div>
-            ${reviewHTML}
-            ${pathHTML(stage)}
-          </section>`;
-        return `
-          <div class="stage-card level-locked">
-            <div class="stage-header" style="margin-bottom:0;">${heading}
-              <button type="button" class="btn btn-outline jump-btn" data-jump="${i}" aria-label="Jump to ${escapeHTML(stage.num)}, ${escapeHTML(stage.title)}">Jump</button>
-            </div>
-          </div>`;
-      }).join("");
-      if (finishedHTML) stagesContainer.insertAdjacentHTML("afterbegin", finishedHTML + (due ? `<div style="margin-bottom:14px;">${reviewHTML}</div>` : ""));
+        if (i === level) return `<section class="town" id="currentLevel" aria-label="${escapeHTML(stage.num)}">${reviewHTML}${pathHTML(stage)}</section>`;
+        return `<div class="town">${straight(sign(`<button type="button" class="btn" data-jump="${i}" aria-label="Go to ${escapeHTML(stage.num)}, ${escapeHTML(stage.title)}">Go here now</button>`))}</div>`;
+      }).join("") + (level < STAGES.length ? "" : `<div class="road-end" id="currentLevel">${reviewHTML}<h2>You have passed every level</h2><p>Open any level to practise it again.</p></div>`);
 
       stagesContainer.querySelectorAll("[data-step]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (btn.getAttribute("aria-disabled") === "true") { showToast("Finish the step before this one first."); return; }
+          if (btn.getAttribute("aria-disabled") === "true") { showToast("Finish the stop before this one first."); return; }
           const [stageId, index] = btn.dataset.step.split(":");
           openStep(levelSteps(STAGES.find((s) => s.id === stageId))[Number(index)]);
         });
@@ -1281,8 +660,21 @@
       });
       const reviewBtn = document.getElementById("reviewBtn");
       if (reviewBtn) reviewBtn.addEventListener("click", startReview);
-      if (scroll) document.getElementById("currentLevel").scrollIntoView({ block: "start" });
+      if (scroll) {
+        const next = stagesContainer.querySelector("#currentLevel .path-step.next");
+        const first = level === 0 && next && !next.previousElementSibling;
+        const target = next || document.getElementById("currentLevel");
+        // Not scrollIntoView: it can also move the road sideways.
+        window.scrollTo(0, first ? 0 : target.getBoundingClientRect().top + window.scrollY - window.innerHeight / 2);
+      }
     }
+
+    let drawnWidth = 0;
+    window.addEventListener("resize", () => {
+      if (activeLesson || !document.getElementById("screen-path").classList.contains("active") || roadWidth() === drawnWidth) return;
+      drawnWidth = roadWidth();
+      renderStages();
+    });
 
     function startLesson(lessonId) {
       const lesson = ALL_LESSONS.find((l) => l.id === lessonId);
@@ -1295,11 +687,11 @@
       if (keys.length) playSteps({ id: null, title: "Review", steps: keys.map(findStep), keys });
     }
 
-    // Sessions opened from another tab carry "from", so the back button returns there.
+    // Sessions opened from another tab carry "from", so closing them returns there.
     function startTalk(id, from) {
       const conversation = TALKS.find((t) => t.id === id);
-      if (from) { switchScreen("path"); markTab(from); }
-      playSteps({ id: null, talk: id, from, title: conversation.title, scene: conversation.scene, steps: conversation.steps, keys: [] });
+      switchScreen("path");
+      playSteps({ id: null, talk: id, from, person: PEOPLE[TALKS.indexOf(conversation)], log: [], title: conversation.title, scene: conversation.scene, steps: conversation.steps, keys: [] });
     }
 
     function startReadAloud(story, from) {
@@ -1310,13 +702,18 @@
         else steps.push({ kind: "speak", target: sentence });
       }
       switchScreen("path");
-      markTab(from);
       playSteps({ id: null, reading: story.id, from, title: story.title, steps, keys: [] });
+    }
+
+    function startStoryQuestions(story, from) {
+      switchScreen("path");
+      playSteps({ id: null, story: story.id, from, title: story.title, steps: story.questions.map(({ q, options }) => ({ kind: "choice", prompt: q, options })), keys: [] });
     }
 
     function leavePlayer() {
       stopAudio();
       const from = activeLesson && activeLesson.from;
+      setFocus(false);
       renderStages({ scroll: !from });
       if (from) switchScreen(from);
     }
@@ -1339,55 +736,83 @@
     function startJump(target) {
       const covers = STAGES.slice(currentLevel(), target);
       const keys = pickQuestions(covers);
-      playSteps({ id: null, title: `Jump to ${STAGES[target].num}`, steps: keys.map(findStep), keys, test: { covers, opens: STAGES[target], retry: () => startJump(target) } });
+      playSteps({ id: null, title: `Go to ${STAGES[target].num}`, steps: keys.map(findStep), keys, test: { covers, opens: STAGES[target], retry: () => startJump(target) } });
     }
+
+    const sceneHTML = (level) => `<div class="scene">${placeSVG(LEVEL_PLACES[level])}${personSVG(PEOPLE[level])}</div>`;
 
     function showJump(target) {
       const stage = STAGES[target];
-      pathListView.style.display = "none";
-      lessonPlayerView.style.display = "block";
+      showPlayer();
       activeLesson = { id: null, title: stage.title, steps: [], keys: [] };
       lessonProgressText.textContent = "";
       lessonProgressFill.style.width = "0%";
       lessonCard.innerHTML = `
-        <div class="stage-num">${escapeHTML(stage.num)}</div>
-        <p class="prompt-en">${escapeHTML(stage.title)}</p>
-        <p class="lesson-text">Do you need this level now? Take a short test on the levels before it. Get ${TEST_PASS} of ${TEST_LENGTH} right and it opens. You can go back to the lessons you missed at any time.</p>
-        <button type="button" id="startJumpBtn" class="btn btn-primary btn-block">Start the test</button>`;
+        <div class="lesson-body">
+          ${sceneHTML(target)}
+          <h1 class="prompt-en">Go to ${escapeHTML(stage.num)}: ${escapeHTML(stage.title)}</h1>
+          <p class="lesson-text">${escapeHTML(stage.desc)}</p>
+          <p class="lesson-text">First, take a short test on the levels before it. Get ${TEST_PASS} of ${TEST_LENGTH} right and it opens. You can go back to the lessons you missed at any time.</p>
+        </div>
+        <div class="lesson-foot"><button type="button" id="startJumpBtn" class="btn btn-primary btn-block">Start the test</button></div>`;
       document.getElementById("startJumpBtn").addEventListener("click", () => startJump(target));
       window.scrollTo(0, 0);
+    }
+
+    function showPlayer(person) {
+      setFocus(true);
+      document.body.classList.toggle("chatting", Boolean(person));
+      pathListView.hidden = true;
+      lessonPlayerView.hidden = false;
+      const head = document.getElementById("chatHead");
+      head.hidden = !person;
+      head.innerHTML = person ? `<span class="avatar">${personSVG(person)}</span><div><h1>${escapeHTML(person.name)}</h1><p id="chatCount"></p></div>` : "";
     }
 
     function playSteps(session) {
       activeLesson = session;
       activeStepIdx = 0;
       rightFirstTime = 0;
-      pathListView.style.display = "none";
-      lessonPlayerView.style.display = "block";
+      showPlayer(session.person);
       renderLessonStep();
     }
 
     function stopAudio() {
       if (recognition) { try { recognition.stop(); } catch {} }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      markSentence(-1);
       stopRecorder();
     }
 
     document.getElementById("exitLessonBtn").addEventListener("click", leavePlayer);
 
-    const STEP_LABELS = { tip: "Learn", choice: "Choose", listen: "Listen", gap: "Fill the space", build: "Build the sentence", speak: "Read aloud", reply: "Reply", answer: "Your turn", talk: "Conversation" };
+    const STEP_LABELS = { tip: "Learn this", choice: "Choose one", listen: "Listen", gap: "Choose the missing word", speak: "Read it aloud", reply: "What do you say?", answer: "Your turn to speak" };
 
     function listenRow() {
       return `
         <div class="btn-row">
-          <button type="button" class="btn btn-outline" id="stepHearBtn">Listen</button>
-          <button type="button" class="btn btn-outline" id="stepSlowBtn">Slow</button>
+          <button type="button" class="btn" id="stepHearBtn">${SPEAKER_ICON}Listen</button>
+          <button type="button" class="btn" id="stepSlowBtn">Slow</button>
         </div>`;
     }
 
     function wireListen(text) {
       document.getElementById("stepHearBtn").addEventListener("click", () => speakEnglish(text, 0.92));
       document.getElementById("stepSlowBtn").addEventListener("click", () => speakEnglish(text, 0.65));
+    }
+
+    // The person of the level a step comes from. Keys look like "u3-l1#4".
+    function stepLevel() {
+      const id = activeLesson.keys[activeStepIdx] || "";
+      return Math.max(0, STAGES.findIndex((s) => id.startsWith(`${s.id}-`)));
+    }
+
+    // The bar at the bottom holds the result and the button to go on.
+    function setFeedback(kind, text = "") {
+      const fb = document.getElementById("stepFeedback");
+      fb.className = `feedback-box ${kind}`;
+      fb.textContent = text;
+      document.getElementById("lessonFoot").className = `lesson-foot ${kind}`;
     }
 
     function renderLessonStep() {
@@ -1398,65 +823,63 @@
       wrongThisStep = false;
       lessonProgressText.textContent = `${activeStepIdx + 1} of ${steps.length}`;
       lessonProgressFill.style.width = `${((activeStepIdx + 1) / steps.length) * 100}%`;
+      if (step.kind === "talk") { renderTalkStep(step, last); return; }
 
+      const story = activeLesson.story && STORIES.find((s) => s.id === activeLesson.story);
+      const heading = (text) => `<h1 class="prompt-en">${text}</h1>`;
       const body = {
         tip: () => `
-          <p class="prompt-en">${escapeHTML(step.title)}</p>
+          ${sceneHTML(stepLevel())}
+          ${heading(escapeHTML(step.title))}
           <p class="lesson-text">${escapeHTML(step.text)}</p>
           <div class="option-list">
             ${step.examples.map((ex, i) => `<button type="button" class="option-btn say-btn" data-say="${i}">${SPEAKER_ICON}<span>${escapeHTML(ex)}</span></button>`).join("")}
           </div>`,
         choice: () => `
-          <p class="prompt-en">${escapeHTML(step.prompt)}</p>
-          <div class="option-list">${optionsHTML(step.options)}</div>`,
+          ${heading(escapeHTML(step.prompt))}
+          <div class="option-list">${optionsHTML(step.options)}</div>
+          ${story ? `<details class="look-back"><summary>Look at the story again</summary><p class="lesson-text">${escapeHTML(story.text)}</p></details>` : ""}`,
         listen: () => `
-          <p class="prompt-en">${escapeHTML(step.prompt)}</p>
-          ${listenRow()}
-          <button type="button" id="showWordsBtn" class="text-btn">Show the words</button>
-          <p id="heardWords" class="lesson-text" hidden>“${escapeHTML(step.say)}”</p>
+          <div class="says">${personSVG(PEOPLE[stepLevel()])}<button type="button" class="btn" id="stepHearBtn">${SPEAKER_ICON}Hear it</button></div>
+          <div class="btn-row"><button type="button" class="btn" id="stepSlowBtn">Slow</button><button type="button" id="showWordsBtn" class="btn">Show the words</button></div>
+          <p id="heardWords" class="bubble" hidden>${escapeHTML(step.say)}</p>
+          ${heading(escapeHTML(step.prompt))}
           <div class="option-list">${optionsHTML(step.options)}</div>`,
         gap: () => `
-          <p class="prompt-en">${escapeHTML(step.sentence).replace("___", '<span class="gap-space" id="gapSpace"><span class="sr-only">missing word</span></span>')}</p>
+          ${heading(escapeHTML(step.sentence).replace("___", '<span class="gap-space" id="gapSpace"><span class="sr-only">missing word</span>&nbsp;</span>'))}
           <div class="option-list">${optionsHTML(step.options)}</div>`,
         build: () => `
-          <p class="lesson-text">${escapeHTML(step.hint)}. Tap the words in the right order.</p>
+          ${heading(escapeHTML(step.hint))}
+          <p class="lesson-text">Tap the words in the right order.</p>
           <div id="builtWords" class="tile-area built" aria-label="Your sentence" aria-live="polite"></div>
-          <div id="wordBank" class="tile-area" aria-label="Words to use"></div>
-          <button type="button" id="checkBuildBtn" class="btn btn-primary btn-block" style="margin-top:12px;" disabled>Check</button>`,
+          <div id="wordBank" class="tile-area" aria-label="Words to use"></div>`,
         speak: () => `
-          <p class="lesson-text">Listen first. Then say it.</p>
           <p id="speakTargetText" class="speak-target">${escapeHTML(step.target)}</p>
           ${listenRow()}
           ${micHTML()}
           ${activeLesson.reading ? recorderHTML() : ""}`,
         reply: () => `
-          <p class="lesson-text">Someone says this to you. What do you say?</p>
-          <p class="speech-bubble">${escapeHTML(step.them)}</p>
+          <div class="says">${personSVG(PEOPLE[stepLevel()])}<p class="bubble">${escapeHTML(step.them)}</p></div>
           ${listenRow()}
           <div class="option-list">${optionsHTML(step.options)}</div>`,
-        talk: () => `
-          ${activeStepIdx === 0 ? `<p class="lesson-text">${escapeHTML(activeLesson.scene)}</p>` : ""}
-          <p class="speech-bubble">${escapeHTML(step.them)}</p>
-          ${listenRow()}
-          <p class="lesson-text" style="margin-top:16px;"><b>You:</b> ${escapeHTML(step.goal)}</p>
-          ${micHTML()}
-          ${SpeechRec && navigator.onLine ? "" : recorderHTML()}
-          <button type="button" id="showAnswerBtn" class="btn btn-outline btn-block" style="margin-top:10px;">Show a good answer</button>`,
         answer: () => `
-          <p class="prompt-en">${escapeHTML(step.prompt)}</p>
-          <p class="lesson-text">Say your answer aloud. Then compare it with one good answer. Yours can be different.</p>
-          <button type="button" id="showAnswerBtn" class="btn btn-primary btn-block">Show a good answer</button>`
+          ${heading(escapeHTML(step.prompt))}
+          <p class="lesson-text">Say your answer aloud. Then compare it with a good answer. Yours can be different.</p>
+          <button type="button" id="showAnswerBtn" class="btn btn-block">Show a good answer</button>`
       }[step.kind]();
 
       const nextReady = ["tip", "speak"].includes(step.kind);
       lessonCard.innerHTML = `
-        <div class="field-label"><span>${STEP_LABELS[step.kind]}</span><span style="text-transform:none;letter-spacing:0;font-weight:500;">${escapeHTML(activeLesson.title)}</span></div>
-        ${body}
-        <div id="stepFeedback" class="feedback-box" role="status"></div>
-        <div id="sayItBox"></div>
-        <button type="button" id="stepNextBtn" class="btn ${step.kind === "speak" ? "btn-outline" : "btn-primary"} btn-block" style="margin-top:12px;" ${nextReady ? "" : "hidden"}>
-          ${last ? "Finish" : "Continue"}
-        </button>`;
+        <div class="lesson-body">
+          ${STEP_LABELS[step.kind] ? `<p class="step-label">${STEP_LABELS[step.kind]}</p>` : ""}
+          ${body}
+          <div id="sayItBox"></div>
+        </div>
+        <div id="lessonFoot" class="lesson-foot">
+          <div id="stepFeedback" class="feedback-box" role="status"></div>
+          ${step.kind === "build" ? '<button type="button" id="checkBuildBtn" class="btn btn-primary btn-block" disabled>Check</button>' : ""}
+          <button type="button" id="stepNextBtn" class="btn btn-primary btn-block" ${nextReady ? "" : "hidden"}>${last ? "Finish" : "Continue"}</button>
+        </div>`;
       document.getElementById("stepNextBtn").addEventListener("click", advanceLesson);
       window.scrollTo(0, 0);
 
@@ -1467,11 +890,12 @@
       } else if (step.kind === "listen") {
         wireListen(step.say);
         speakEnglish(step.say, 0.92);
-        document.getElementById("showWordsBtn").addEventListener("click", (e) => {
+        const showWords = () => {
           document.getElementById("heardWords").hidden = false;
-          e.currentTarget.hidden = true;
-        });
-        wireOptions(step, () => { document.getElementById("heardWords").hidden = false; document.getElementById("showWordsBtn").hidden = true; });
+          document.getElementById("showWordsBtn").disabled = true;
+        };
+        document.getElementById("showWordsBtn").addEventListener("click", showWords);
+        wireOptions(step, showWords);
       } else if (step.kind === "gap") {
         wireOptions(step, () => {
           document.getElementById("gapSpace").textContent = step.options[0];
@@ -1489,39 +913,96 @@
         wireListen(step.target);
         wireMic((spoken) => evaluateSpeech(step.target, spoken));
         wireRecorder(lessonCard);
-      } else if (step.kind === "talk") {
-        wireListen(step.them);
-        speakEnglish(step.them, 0.92);
-        wireRecorder(lessonCard);
-        const reveal = () => {
-          document.getElementById("stepNextBtn").hidden = false;
-          document.getElementById("showAnswerBtn").hidden = true;
-          document.getElementById("sayItBox").innerHTML = `
-            <p class="lesson-text" style="margin-top:16px;">One good answer. Yours can be different.</p>
-            <button type="button" class="option-btn say-btn" id="modelBtn">${SPEAKER_ICON}<span>${escapeHTML(step.target)}</span></button>`;
-          document.getElementById("modelBtn").addEventListener("click", () => speakEnglish(step.target, 0.85));
-        };
-        document.getElementById("showAnswerBtn").addEventListener("click", reveal);
-        wireMic((spoken) => {
-          const fb = document.getElementById("speechFeedback");
-          const good = answersGoal(step.keys, spoken);
-          fb.className = `feedback-box ${good ? "ok" : "warn"}`;
-          fb.textContent = good ? `I heard: “${spoken}”. That works well.` : `I heard: “${spoken}”. Look at the good answer below, then try again if you like.`;
-          reveal();
-        });
       } else if (step.kind === "answer") {
         document.getElementById("showAnswerBtn").addEventListener("click", (e) => {
           e.currentTarget.hidden = true;
-          showSayIt(step.target, "One good answer. Listen, then say it.");
+          showSayIt(step.target, "A good answer. Listen, then say it.");
           document.getElementById("stepNextBtn").hidden = false;
         });
       }
     }
 
+    // One turn of a conversation, drawn like a chat. The learner answers by voice or by typing.
+    function renderTalkStep(step, last) {
+      const { log, person, scene, steps } = activeLesson;
+      document.getElementById("chatCount").textContent = `${person.role}. ${activeStepIdx + 1} of ${steps.length}`;
+      const mic = micHTML();
+      lessonCard.innerHTML = `
+        <div class="lesson-body chat">
+          <p class="scene-note">${escapeHTML(scene)}</p>
+          ${log.map((turn) => `<p class="bubble">${escapeHTML(turn.them)}</p><p class="bubble me">${escapeHTML(turn.me)}</p>`).join("")}
+          <div class="bubble">${escapeHTML(step.them)}
+            <div class="hear"><button type="button" class="text-btn" id="stepHearBtn">${SPEAKER_ICON}Hear it</button><button type="button" class="text-btn" id="stepSlowBtn">Slow</button></div>
+          </div>
+          <p id="myReply" class="bubble me" hidden></p>
+        </div>
+        <div id="lessonFoot" class="lesson-foot">
+          <p id="stepFeedback" class="goal" role="status">${escapeHTML(step.goal)}</p>
+          <div id="goodAnswer" class="good-answer" hidden>
+            <p><span class="helper-text">A good answer</span><b>${escapeHTML(step.target)}</b></p>
+            <button type="button" id="modelBtn" class="round-btn" aria-label="Hear the good answer">${SPEAKER_ICON}</button>
+          </div>
+          <div id="replyArea" class="recorder">
+            ${mic}
+            ${mic.includes("micBtn") ? "" : recorderHTML()}
+            <form id="typeForm" class="type-form" hidden>
+              <input id="typeInput" class="text-input" autocomplete="off" aria-label="Your answer" />
+              <button type="submit" class="btn">Send</button>
+            </form>
+            <div class="reply-tools">
+              <button type="button" id="showAnswerBtn" class="btn">Help me</button>
+              <button type="button" id="typeBtn" class="btn">Type it</button>
+            </div>
+          </div>
+          <button type="button" id="stepNextBtn" class="btn btn-primary btn-block" hidden>${last ? "Finish" : "Next"}</button>
+        </div>`;
+
+      const el = (id) => document.getElementById(id);
+      let said = "";
+      const toBottom = () => window.scrollTo(0, document.documentElement.scrollHeight);
+      const reveal = () => {
+        el("goodAnswer").hidden = false;
+        el("showAnswerBtn").hidden = true;
+        el("stepNextBtn").hidden = false;
+        toBottom();
+      };
+      const respond = (words) => {
+        const good = answersGoal(step.keys, words);
+        said = good ? words : "";
+        el("myReply").textContent = words;
+        el("myReply").hidden = false;
+        el("stepFeedback").textContent = good ? `${person.name} understood you.` : "Not quite. Look at this answer, then try again.";
+        el("replyArea").hidden = good;
+        reveal();
+      };
+
+      wireListen(step.them);
+      wireRecorder(lessonCard);
+      wireMic(respond);
+      el("modelBtn").addEventListener("click", () => speakEnglish(step.target, 0.85));
+      el("showAnswerBtn").addEventListener("click", reveal);
+      el("typeBtn").addEventListener("click", () => {
+        el("typeForm").hidden = false;
+        el("typeBtn").hidden = true;
+        el("typeInput").focus();
+      });
+      el("typeForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const words = el("typeInput").value.trim();
+        if (!words) return;
+        el("typeInput").blur();
+        respond(words);
+      });
+      el("stepNextBtn").addEventListener("click", () => {
+        log.push({ them: step.them, me: said || step.target });
+        advanceLesson();
+      });
+      toBottom();
+      speakEnglish(step.them, 0.92);
+    }
+
     function stepSolved(message) {
-      const fb = document.getElementById("stepFeedback");
-      fb.className = "feedback-box ok";
-      fb.textContent = message;
+      setFeedback("ok", message);
       if (!wrongThisStep) rightFirstTime++;
       recordStepResult(activeLesson.keys[activeStepIdx], !wrongThisStep);
       document.getElementById("stepNextBtn").hidden = false;
@@ -1529,9 +1010,7 @@
 
     function stepMissed(message) {
       wrongThisStep = true;
-      const fb = document.getElementById("stepFeedback");
-      fb.className = "feedback-box warn";
-      fb.textContent = message;
+      setFeedback("warn", message);
     }
 
     // In a test there is one try: show the right answer and move on.
@@ -1578,7 +1057,7 @@
         tile.addEventListener("click", () => {
           (tile.parentElement === bank ? built : bank).appendChild(tile);
           checkBtn.disabled = bank.children.length > 0;
-          document.getElementById("stepFeedback").className = "feedback-box";
+          setFeedback("");
         });
         bank.appendChild(tile);
       });
@@ -1601,17 +1080,17 @@
     }
 
     // ---------- Saying things aloud ----------
-    const SPEAKER_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>`;
+    const SPEAKER_ICON = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>`;
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     function micHTML() {
-      if (!SpeechRec) return `<p class="helper-text" style="margin:12px 0 0;">Say it aloud two or three times. This browser cannot check your voice.</p>`;
-      if (!navigator.onLine) return `<p class="helper-text" style="margin:12px 0 0;">Say it aloud two or three times. Voice checking needs the internet.</p>`;
+      if (!SpeechRec) return `<p class="helper-text">Say it aloud two or three times. This browser cannot check your voice.</p>`;
+      if (!navigator.onLine) return `<p class="helper-text">Say it aloud two or three times. Voice checking needs the internet.</p>`;
       return `
-        <button type="button" id="micBtn" class="mic-btn">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
-          <span id="micLabel">Tap to speak</span>
-        </button>
+        <div class="mic-wrap">
+          <button type="button" id="micBtn" class="mic-btn" aria-labelledby="micLabel">${icon(MIC, 44)}</button>
+          <span id="micLabel" role="status">Tap and speak</span>
+        </div>
         <div id="speechFeedback" class="feedback-box" role="status"></div>`;
     }
 
@@ -1637,7 +1116,7 @@
           session.onend = () => {
             if (recognition !== session) return;
             micBtn.classList.remove("listening");
-            label.textContent = "Tap to speak";
+            label.textContent = "Tap and speak";
           };
           session.start();
         } catch { showToast("Voice checking is not available."); }
@@ -1646,17 +1125,20 @@
 
     function showSayIt(target, intro) {
       document.getElementById("sayItBox").innerHTML = `
-        <p class="lesson-text" style="margin-top:16px;">${escapeHTML(intro)}</p>
-        <p id="speakTargetText" class="speak-target" style="font-size:21px;">${escapeHTML(target)}</p>
-        <div class="btn-row">
-          <button type="button" class="btn btn-outline" id="sayHearBtn">Listen</button>
-          <button type="button" class="btn btn-outline" id="saySlowBtn">Slow</button>
-        </div>
-        ${micHTML()}`;
+        <div class="recorder">
+          <p class="lesson-text">${escapeHTML(intro)}</p>
+          <p id="speakTargetText" class="speak-target small">${escapeHTML(target)}</p>
+          <div class="btn-row">
+            <button type="button" class="btn" id="sayHearBtn">${SPEAKER_ICON}Listen</button>
+            <button type="button" class="btn" id="saySlowBtn">Slow</button>
+          </div>
+          ${micHTML()}
+        </div>`;
       document.getElementById("sayHearBtn").addEventListener("click", () => speakEnglish(target, 0.92));
       document.getElementById("saySlowBtn").addEventListener("click", () => speakEnglish(target, 0.65));
       wireMic((spoken) => evaluateSpeech(target, spoken));
       speakEnglish(target, 0.92);
+      document.getElementById("sayItBox").scrollIntoView({ block: "center" });
     }
 
     const SMALL_NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
@@ -1695,7 +1177,7 @@
       if (!window.MediaRecorder || !navigator.mediaDevices) return "";
       return `
         <div class="recorder">
-          <button type="button" class="btn btn-outline btn-block rec-btn" style="margin-top:10px;">Record yourself</button>
+          <button type="button" class="btn btn-block rec-btn">Record yourself</button>
           <audio class="rec-audio" controls hidden></audio>
         </div>`;
     }
@@ -1777,13 +1259,16 @@
         progress.completedLessons.push(activeLesson.id);
       }
       if (activeLesson.talk && !progress.completedTalks.includes(activeLesson.talk)) progress.completedTalks.push(activeLesson.talk);
+      if (activeLesson.story && !progress.completedStories.includes(activeLesson.story)) progress.completedStories.push(activeLesson.story);
       markPractice();
       showLessonEnd();
     }
 
     function showLessonEnd() {
       stopAudio();
-      const { test } = activeLesson;
+      const { test, from } = activeLesson;
+      const story = activeLesson.story && STORIES.find((s) => s.id === activeLesson.story);
+      const level = activeLesson.id ? STAGES.findIndex((s) => activeLesson.id.startsWith(`${s.id}-`)) : currentLevel();
       const questions = activeLesson.steps.filter((s) => TESTABLE.includes(s.kind)).length;
       const missed = questions - rightFirstTime;
       const passed = test && rightFirstTime >= TEST_PASS;
@@ -1793,193 +1278,189 @@
         queueSync();
       }
 
-      let title = activeLesson.id ? "Lesson finished" : "Review finished";
+      let title = activeLesson.id ? "Lesson finished" : "Mistakes finished";
       let note = missed === 0 ? "You got every question right first time."
-        : `You got ${rightFirstTime} of ${questions} right first time. ${missed === 1 ? "The other one is" : "The others are"} in Review.`;
+        : `You got ${rightFirstTime} of ${questions} right first time. ${missed === 1 ? "The other one" : "The others"} will come back so you can fix ${missed === 1 ? "it" : "them"}.`;
       if (test) {
         title = passed ? (test.opens ? `${test.opens.num} is open` : "You finished the course") : "Not yet";
-        note = `You got ${rightFirstTime} of ${questions} right. ${passed ? (test.opens ? `Next: ${test.opens.title}.` : "Well done. That is a lot of work.") : `You need ${TEST_PASS} to pass. The ones you missed are in Review.`}`;
+        note = `You got ${rightFirstTime} of ${questions} right. ${passed ? (test.opens ? `Next: ${test.opens.title}.` : "Well done. That is a lot of work.") : `You need ${TEST_PASS} to pass. You can fix your mistakes first, then try again.`}`;
       }
-      if (activeLesson.talk) {
-        title = "Conversation finished";
+      if (story) {
+        title = "Story finished";
+        note = `You got ${rightFirstTime} of ${questions} right first time. Now try reading it aloud.`;
+      } else if (activeLesson.talk) {
+        title = `You talked to ${activeLesson.person.name}`;
         note = "Do it again another day and try to answer without help.";
       } else if (activeLesson.reading) {
         title = "You read the whole story aloud";
         note = "Good speaking practice. Try it again tomorrow and see if it feels easier.";
       }
       const next = nextStep();
-      const showNext = next && !activeLesson.from && !(test && !passed);
+      const showNext = next && !from && !(test && !passed);
+      const who = activeLesson.person || PEOPLE[passed && test.opens ? STAGES.indexOf(test.opens) : Math.min(level, PEOPLE.length - 1)];
+      document.body.classList.remove("chatting");
+      document.getElementById("chatHead").hidden = true;
       lessonCard.innerHTML = `
-        ${test ? `<div class="end-mark ${passed ? "passed celebrate" : ""}">${STEP_ICONS[passed ? "done" : "test"]}</div>` : ""}
-        <p class="prompt-en">${escapeHTML(title)}</p>
-        <p class="lesson-text">${escapeHTML(note)}</p>
-        ${todayHTML()}
-        ${activeLesson.talk ? `<button type="button" id="hearAllBtn" class="btn btn-soft btn-block" style="margin-top:12px;">Hear the whole conversation</button>` : ""}
-        ${showNext ? `<button type="button" id="nextLessonBtn" class="btn btn-primary btn-block" style="margin-top:12px;">Next: ${escapeHTML(next.title)}</button>` : ""}
-        ${test && !passed ? `<button type="button" id="retryTestBtn" class="btn btn-primary btn-block" style="margin-top:12px;">Try again</button>` : ""}
-        <button type="button" id="backToPathBtn" class="btn btn-outline btn-block" style="margin-top:10px;">${activeLesson.from ? "Back" : "Back to lessons"}</button>`;
+        <div class="lesson-body">
+          <div class="end-scene"><div class="celebrate">${personSVG(who)}</div></div>
+          <h1 class="prompt-en">${escapeHTML(title)}</h1>
+          <p class="lesson-text">${escapeHTML(note)}</p>
+          ${todayHTML()}
+          ${activeLesson.talk ? `<button type="button" id="hearAllBtn" class="btn btn-block">${SPEAKER_ICON}Hear the whole conversation</button>` : ""}
+          ${story ? `<button type="button" id="readAloudBtn" class="btn btn-block">${icon(MIC, 24)}Read it aloud</button>` : ""}
+        </div>
+        <div class="lesson-foot">
+          ${showNext ? `<button type="button" id="nextLessonBtn" class="btn btn-primary btn-block">Next: ${escapeHTML(next.title)}</button>` : ""}
+          ${test && !passed ? `<button type="button" id="retryTestBtn" class="btn btn-primary btn-block">Try again</button>` : ""}
+          <button type="button" id="backToPathBtn" class="btn btn-block">${from ? "Back" : "Back to the road"}</button>
+        </div>`;
       window.scrollTo(0, 0);
       if (showNext) document.getElementById("nextLessonBtn").addEventListener("click", () => { activeLesson = null; openStep(next); });
       if (test && !passed) document.getElementById("retryTestBtn").addEventListener("click", test.retry);
       document.getElementById("backToPathBtn").addEventListener("click", leavePlayer);
+      if (story) document.getElementById("readAloudBtn").addEventListener("click", () => startReadAloud(story, from));
       if (activeLesson.talk) {
         const { steps } = activeLesson;
         document.getElementById("hearAllBtn").addEventListener("click", () => speakEnglish(steps.map((t) => `${t.them} ${t.target}`).join(" "), 0.92));
       }
     }
 
-    // ---------- TAB 2: STORIES ----------
+    // ---------- STORIES ----------
     const storiesListView = document.getElementById("storiesListView");
     const storyReaderView = document.getElementById("storyReaderView");
-    const storiesList = document.getElementById("storiesList");
     const storyPassage = document.getElementById("storyPassage");
-    const storyQuestions = document.getElementById("storyQuestions");
     const wordPopover = document.getElementById("wordPopover");
     const wordPopoverText = document.getElementById("wordPopoverText");
     let popoverWord = "";
+    let storyFrom = "stories";
+
+    const doneMark = `<span class="done-mark">${icon(TICK, 22)}<span class="sr-only">Done</span></span>`;
 
     function renderStoriesList() {
-      storiesListView.style.display = "block";
-      storyReaderView.style.display = "none";
-      const byLevel = STAGES.flatMap((stage) => STORIES.filter((st) => st.stage === stage.num));
-      storiesList.innerHTML = byLevel.map((st) => {
-        const done = progress.completedStories.includes(st.id);
-        return `
-          <button type="button" class="stage-card story-card" data-story="${st.id}">
-            <div class="stage-header" style="margin-bottom:4px;">
-              <div>
-                <div class="stage-num">${escapeHTML(st.stage)}</div>
-                <h3 class="stage-title">${escapeHTML(st.title)}</h3>
-                <p class="stage-desc">${st.questions.length} comprehension questions</p>
-              </div>
-              <span class="badge ${done ? "badge-done" : "badge-open"}">${done ? "Read" : "Open"}</span>
-            </div>
-          </button>`;
-      }).join("");
-      storiesList.querySelectorAll("[data-story]").forEach((c) => c.addEventListener("click", () => openStory(c.dataset.story)));
+      storiesListView.hidden = false;
+      storyReaderView.hidden = true;
+      storiesListView.innerHTML = STAGES.map((stage, i) => `
+        <h2 class="list-title" ${i ? "" : 'style="margin-top:4px;"'}>${escapeHTML(stage.num)}: ${escapeHTML(stage.title)}</h2>
+        <div class="row-list">
+          ${STORIES.filter((s) => s.stage === stage.num).map((s) => `
+            <button type="button" class="row" data-story="${s.id}">
+              ${placeSVG(LEVEL_PLACES[i])}
+              <span class="txt"><strong>${escapeHTML(s.title)}</strong><span>${Math.max(1, Math.round(s.text.split(" ").length / 70))} min</span></span>
+              ${progress.completedStories.includes(s.id) ? doneMark : ""}
+            </button>`).join("")}
+        </div>`).join("");
+      storiesListView.querySelectorAll("[data-story]").forEach((c) => c.addEventListener("click", () => openStory(c.dataset.story)));
     }
 
-    function openStory(id) {
+    function openStory(id, from = "stories") {
       activeStory = STORIES.find((s) => s.id === id);
       if (!activeStory) return;
-      storiesListView.style.display = "none";
-      storyReaderView.style.display = "block";
+      storyFrom = from;
+      setFocus(true);
+      storiesListView.hidden = true;
+      storyReaderView.hidden = false;
       document.getElementById("storyReaderTitle").textContent = activeStory.title;
+      document.getElementById("storyScene").innerHTML = sceneHTML(STAGES.findIndex((s) => s.num === activeStory.stage));
       wordPopover.classList.remove("open");
 
-      storyPassage.innerHTML = activeStory.text.split(/(\s+)/).map((tok) => {
-        if (!tok.trim()) return tok;
-        return `<span class="story-word" data-w="${escapeHTML(tok)}">${escapeHTML(tok)}</span>`;
-      }).join("");
-
+      storyPassage.innerHTML = splitSentences(activeStory.text).map((sentence) =>
+        `<span class="sentence">${sentence.split(" ").map((w) => `<span class="story-word">${escapeHTML(w)}</span>`).join(" ")}</span>`).join(" ");
       storyPassage.querySelectorAll(".story-word").forEach((el) => {
         el.addEventListener("click", () => {
-          const clean = fuzzyNorm(el.dataset.w);
-          popoverWord = el.dataset.w.replace(/[^\w'-]/g, "");
-          const help = Object.hasOwn(WORD_HELP, clean) ? WORD_HELP[clean] : "tap Hear to listen to this word.";
-          wordPopoverText.innerHTML = `<strong>${escapeHTML(popoverWord)}</strong> — ${escapeHTML(help)}`;
+          const clean = fuzzyNorm(el.textContent);
+          popoverWord = el.textContent.replace(/[^\w'-]/g, "");
+          storyPassage.querySelectorAll(".picked").forEach((w) => w.classList.remove("picked"));
+          el.classList.add("picked");
+          wordPopoverText.innerHTML = `<strong>${escapeHTML(popoverWord)}</strong>${Object.hasOwn(WORD_HELP, clean) ? `: ${escapeHTML(WORD_HELP[clean])}` : ""}`;
           wordPopover.classList.add("open");
         });
       });
-
-      const qStates = new Array(activeStory.questions.length).fill(false);
-      const scoreBox = document.getElementById("storyScoreFeedback");
-      scoreBox.className = "feedback-box";
-      document.getElementById("storyDoneBtn").hidden = true;
-
-      storyQuestions.innerHTML = activeStory.questions.map((item, qi) => `
-        <div style="margin-bottom:14px;">
-          <p style="font-size:15px;font-weight:700;margin:0 0 8px;">${qi + 1}. ${escapeHTML(item.q)}</p>
-          <div class="option-list" style="margin-top:0;">
-            ${optionsHTML(item.options, `data-qi="${qi}"`)}
-          </div>
-        </div>`).join("");
-
-      storyQuestions.querySelectorAll("[data-qi]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const qi = Number(btn.dataset.qi);
-          storyQuestions.querySelectorAll(`[data-qi="${qi}"]`).forEach((b) => b.classList.remove("wrong", "correct"));
-          if (btn.dataset.right === "1") {
-            btn.classList.add("correct");
-            qStates[qi] = true;
-            if (qStates.every(Boolean)) {
-              scoreBox.className = "feedback-box ok";
-              scoreBox.textContent = "Well done. You finished this story.";
-              document.getElementById("storyDoneBtn").hidden = false;
-              if (!progress.completedStories.includes(activeStory.id)) progress.completedStories.push(activeStory.id);
-              markPractice();
-            }
-          } else {
-            btn.classList.add("wrong");
-            qStates[qi] = false;
-          }
-        });
-      });
+      window.scrollTo(0, 0);
     }
 
-    document.getElementById("exitStoryBtn").addEventListener("click", () => {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      renderStoriesList();
-    });
-    document.getElementById("storyAloudBtn").addEventListener("click", () => startReadAloud(activeStory, "stories"));
-    document.getElementById("storyDoneBtn").addEventListener("click", () => {
-      switchScreen("path");
-      renderStages({ scroll: true });
-    });
-    document.getElementById("wordPopoverListen").addEventListener("click", () => speakEnglish(popoverWord, 0.85));
-    document.getElementById("storyListenBtn").addEventListener("click", () => activeStory && speakEnglish(activeStory.text, 0.95));
-    document.getElementById("storySlowBtn").addEventListener("click", () => activeStory && speakEnglish(activeStory.text, 0.68));
+    // Marks the sentence being read; -1 clears the mark.
+    function markSentence(index) {
+      storyPassage.querySelectorAll(".sentence").forEach((s, i) => s.classList.toggle("now", i === index));
+      const now = storyPassage.querySelector(".now");
+      if (now && !storyReaderView.hidden) now.scrollIntoView({ block: "center" });
+    }
 
-    // ---------- SPEAK TAB ----------
+    const storyReturn = () => (storyFrom === "path" ? undefined : storyFrom);
+    document.getElementById("exitStoryBtn").addEventListener("click", () => switchScreen(storyFrom));
+    document.getElementById("storyReadBtn").addEventListener("click", () => startStoryQuestions(activeStory, storyReturn()));
+    document.getElementById("wordPopoverListen").addEventListener("click", () => speakEnglish(popoverWord, 0.85));
+    document.getElementById("storyListenBtn").addEventListener("click", () => speakEnglish(activeStory.text, 0.95, markSentence));
+    document.getElementById("storySlowBtn").addEventListener("click", () => speakEnglish(activeStory.text, 0.68, markSentence));
+
+    // ---------- PEOPLE ----------
+    const peopleView = document.getElementById("peopleView");
+    const topicView = document.getElementById("topicView");
     let topicShift = 0;
 
-    function renderSpeak() {
+    function todaysTopic() {
       const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / DAY);
-      const [question, starters] = TOPICS[(today + topicShift) % TOPICS.length];
-      const canRecord = Boolean(recorderHTML());
-      document.getElementById("topicCard").innerHTML = `
-        <div class="field-label"><span>Talk for one minute</span></div>
-        <p class="prompt-en">${escapeHTML(question)}</p>
-        <p class="lesson-text">You can begin like this:</p>
-        <ul class="starters">${starters.map((t) => `<li>${escapeHTML(t)}</li>`).join("")}</ul>
-        ${recorderHTML()}
-        <p id="topicFeedback" class="feedback-box" role="status"></p>
-        <p class="helper-text" style="margin:10px 0 0;">${canRecord ? "Only you can hear this. It is gone when you leave this page." : "Say it aloud to yourself or to a friend."}</p>
-        ${canRecord ? "" : `<button type="button" id="topicDoneBtn" class="btn btn-primary btn-block" style="margin-top:10px;">I did it</button>`}
-        <button type="button" id="otherTopicBtn" class="text-btn">Another question</button>`;
-      const finish = (message) => {
-        const fb = document.getElementById("topicFeedback");
-        fb.className = "feedback-box ok";
-        fb.textContent = message;
-        markPractice();
-      };
-      wireRecorder(document.getElementById("topicCard"), (seconds) => {
-        if (seconds < 10) {
-          const fb = document.getElementById("topicFeedback");
-          fb.className = "feedback-box warn";
-          fb.textContent = "That was very short. Try to say two or three sentences.";
-        } else finish(`You talked for ${Math.round(seconds)} seconds. Listen to yourself, then try to say a little more.`);
-      });
-      if (!canRecord) document.getElementById("topicDoneBtn").addEventListener("click", () => finish("Well done. Speaking every day helps most."));
-      document.getElementById("otherTopicBtn").addEventListener("click", () => { stopAudio(); topicShift++; renderSpeak(); });
-
-      document.getElementById("talksList").innerHTML = TALKS.map((t) => {
-        const done = progress.completedTalks.includes(t.id);
-        return `
-          <button type="button" class="stage-card story-card" data-talk="${t.id}">
-            <div class="stage-header" style="margin-bottom:0;">
-              <div>
-                <h3 class="stage-title">${escapeHTML(t.title)}</h3>
-                <p class="stage-desc">${escapeHTML(t.scene)}</p>
-              </div>
-              <span class="badge ${done ? "badge-done" : "badge-open"}">${done ? "Done" : "Talk"}</span>
-            </div>
-          </button>`;
-      }).join("");
-      document.querySelectorAll("[data-talk]").forEach((btn) => btn.addEventListener("click", () => startTalk(btn.dataset.talk, "speak")));
+      return TOPICS[(today + topicShift) % TOPICS.length];
     }
 
-    // ---------- TAB 3: TWO-WAY TRANSLATE (TWI ⇄ ENGLISH) ----------
+    function renderSpeak() {
+      peopleView.hidden = false;
+      topicView.hidden = true;
+      const suggested = TALKS.find((t) => !progress.completedTalks.includes(t.id));
+      peopleView.innerHTML = `
+        <button type="button" id="openTopicBtn" class="question-card">
+          <span class="mic-dot">${icon(MIC)}</span>
+          <span><small>Talk for one minute</small><strong>${escapeHTML(todaysTopic()[0])}</strong></span>
+        </button>
+        <h2 class="list-title">Talk to someone</h2>
+        <div class="row-list">
+          ${TALKS.map((t, i) => {
+            const person = PEOPLE[i];
+            const first = t === suggested;
+            return `
+              <button type="button" class="row ${first ? "suggested" : ""}" data-talk="${t.id}">
+                <span class="avatar">${personSVG(person)}</span>
+                <span class="txt"><strong>${escapeHTML(person.name)}</strong><span>${escapeHTML(first ? t.steps[0].them : `${person.role}. ${t.title}`)}</span></span>
+                ${first ? '<span class="tag">Reply</span>' : progress.completedTalks.includes(t.id) ? doneMark : ""}
+              </button>`;
+          }).join("")}
+        </div>`;
+      document.getElementById("openTopicBtn").addEventListener("click", openTopic);
+      peopleView.querySelectorAll("[data-talk]").forEach((btn) => btn.addEventListener("click", () => startTalk(btn.dataset.talk, "speak")));
+    }
+
+    function openTopic() {
+      setFocus(true);
+      peopleView.hidden = true;
+      topicView.hidden = false;
+      const [question, starters] = todaysTopic();
+      const canRecord = Boolean(recorderHTML());
+      document.getElementById("topicCard").innerHTML = `
+        <p class="center" style="margin-top:18px;">Talk for one minute</p>
+        <h1>${escapeHTML(question)}</h1>
+        <ul class="starters" aria-label="Ways to begin">${starters.map((t) => `<li>${escapeHTML(t)}</li>`).join("")}</ul>
+        <p id="topicFeedback" class="feedback-box push" role="status"></p>
+        <div class="push"></div>
+        ${canRecord ? recorderHTML() : '<button type="button" id="topicDoneBtn" class="btn btn-block">I did it</button>'}
+        <p class="center">${canRecord ? "Only you can hear this. It is gone when you leave this page." : "Say it aloud to yourself or to a friend."}</p>
+        <button type="button" id="otherTopicBtn" class="text-btn">Another question</button>`;
+      const say = (kind, message) => {
+        const fb = document.getElementById("topicFeedback");
+        fb.className = `feedback-box push ${kind}`;
+        fb.textContent = message;
+      };
+      wireRecorder(document.getElementById("topicCard"), (seconds) => {
+        if (seconds < 10) { say("warn", "That was very short. Try to say two or three sentences."); return; }
+        say("ok", `You talked for ${Math.round(seconds)} seconds. Listen to yourself, then try to say a little more.`);
+        markPractice();
+      });
+      if (!canRecord) document.getElementById("topicDoneBtn").addEventListener("click", () => { say("ok", "Well done. Speaking every day helps most."); markPractice(); });
+      document.getElementById("otherTopicBtn").addEventListener("click", () => { stopAudio(); topicShift++; openTopic(); });
+      window.scrollTo(0, 0);
+    }
+
+    document.getElementById("exitTopicBtn").addEventListener("click", () => switchScreen("speak"));
+
+    // ---------- TRANSLATE (TWI ⇄ ENGLISH) ----------
     const sourceInput = document.getElementById("sourceInput");
     const sourceLangBadge = document.getElementById("sourceLangBadge");
     const targetLangBadge = document.getElementById("targetLangBadge");
@@ -2004,7 +1485,7 @@
       targetLangBadge.textContent = isTwEn ? "English" : "Twi";
       inputLangLabel.textContent = isTwEn ? "Twi" : "English";
       outputLangLabel.textContent = isTwEn ? "English" : "Twi";
-      sourceInput.placeholder = isTwEn ? "e.g. Wo ho te sɛn?" : "e.g. How are you?";
+      sourceInput.placeholder = isTwEn ? "Wo ho te sɛn?" : "How are you?";
       translateBtn.textContent = isTwEn ? "Translate to English" : "Translate to Twi";
       twiCharsRow.style.display = isTwEn ? "flex" : "none";
       listenBtn.textContent = isTwEn ? "Listen" : "Listen (English)";
@@ -2019,7 +1500,7 @@
       direction = direction === "tw-en" ? "en-tw" : "tw-en";
       // Carry over valid output text into input box when swapping
       const previousOut = translatedOutput.textContent.trim();
-      if (previousOut && !previousOut.startsWith("Translation not")) {
+      if (outputCard.style.display !== "none" && previousOut && !previousOut.startsWith("Translation not")) {
         sourceInput.value = previousOut;
       }
       applyDirectionUI();
@@ -2166,20 +1647,12 @@
       showToast("Saved to My Phrases.");
     });
 
-    // ---------- TAB 4: MY PHRASES ----------
+    // ---------- MY PHRASES ----------
     const searchPhrases = document.getElementById("searchPhrases");
-    const phrasesSkeleton = document.getElementById("phrasesSkeleton");
     const phrasesList = document.getElementById("phrasesList");
 
-    function showPhrasesWithSkeleton() {
-      phrasesList.style.display = "none";
-      phrasesSkeleton.style.display = "block";
-      setTimeout(() => {
-        renderPhrases(searchPhrases.value);
-        phrasesSkeleton.style.display = "none";
-        phrasesList.style.display = "block";
-      }, 220);
-    }
+    document.getElementById("openPhrasesBtn").addEventListener("click", () => switchScreen("phrases"));
+    document.getElementById("backToTranslateBtn").addEventListener("click", () => switchScreen("translate"));
 
     function renderPhrases(filter = "") {
       const q = fuzzyNorm(filter);
@@ -2194,9 +1667,9 @@
         return;
       }
       const unitsHTML = units.map((u) => `
-        <details class="stage-card unit" ${q ? "open" : ""}>
-          <summary class="stage-header"><h3 class="stage-title">${escapeHTML(u.title)}</h3><span class="badge badge-open">${u.phrases.length}</span></summary>
-          <div class="lesson-list">
+        <details class="phrase-group" ${q ? "open" : ""}>
+          <summary>${escapeHTML(u.title)}${icon('<path d="m6 9 6 6 6-6"></path>', 26)}</summary>
+          <div class="option-list">
             ${u.phrases.map((p) => `<button type="button" class="option-btn say-btn" data-speak="${escapeHTML(p)}">${SPEAKER_ICON}<span>${escapeHTML(p)}</span></button>`).join("")}
           </div>
         </details>`).join("");
@@ -2206,7 +1679,7 @@
         if (!groups[cat]) groups[cat] = [];
         groups[cat].push(p);
       });
-      phrasesList.innerHTML = (units.length ? `<div class="group-title"><span>Useful English</span></div>${unitsHTML}` : "") + Object.entries(groups).map(([category, items]) => {
+      phrasesList.innerHTML = (units.length ? `<h2 class="list-title">Useful English</h2>${unitsHTML}` : "") + Object.entries(groups).map(([category, items]) => {
         const cards = items.map((p) => {
           const idx = savedPhrases.indexOf(p);
           return `
@@ -2216,16 +1689,16 @@
                 <p class="phrase-en">${escapeHTML(p.twi)}</p>
               </div>
               <div class="phrase-actions">
-                <button type="button" class="audio-circle" data-speak="${escapeHTML(p.english)}" aria-label="Listen">
+                <button type="button" class="round-btn" data-speak="${escapeHTML(p.english)}" aria-label="Listen">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
                 </button>
-                <button type="button" class="icon-btn" data-delete="${idx}" aria-label="Remove phrase">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+                <button type="button" class="round-btn plain" data-delete="${idx}" aria-label="Remove phrase">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
                 </button>
               </div>
             </div>`;
         }).join("");
-        return `<div class="group-title"><span>Saved: ${escapeHTML(category)}</span><span>${items.length}</span></div>${cards}`;
+        return `<h2 class="list-title">Saved: ${escapeHTML(category)}</h2>${cards}`;
       }).join("");
 
       phrasesList.querySelectorAll("[data-speak]").forEach((btn) => btn.addEventListener("click", () => speakEnglish(btn.dataset.speak, 1.0)));
@@ -2304,12 +1777,12 @@
       // Removing restarts the worker, which would cut off a download in progress.
       const anyBusy = Object.values(ON_DEVICE_MODELS).some((m) => m.busy);
       modelsList.innerHTML = Object.entries(ON_DEVICE_MODELS).map(([name, m]) => `
-        <div style="display:flex;align-items:center;gap:12px;margin-top:10px;">
-          <div style="flex:1;">
-            <strong style="font-size:15px;">${m.label}</strong>
-            <div id="modelStatus-${name}" class="helper-text" style="margin:0;" aria-live="polite">${m.busy ? "Starting download…" : m.ready ? "Ready on this device" : `${m.mb} MB`}</div>
+        <div class="model-row">
+          <div>
+            <strong>${m.label}</strong>
+            <div id="modelStatus-${name}" class="helper-text" aria-live="polite">${m.busy ? "Starting download…" : m.ready ? "Ready on this device" : `${m.mb} MB`}</div>
           </div>
-          <button type="button" class="btn btn-outline" style="flex:none;" data-model="${name}" ${m.busy || (m.ready && anyBusy) ? "disabled" : ""} aria-label="${m.ready ? "Remove" : "Download"} ${m.label}">${m.ready ? "Remove" : "Download"}</button>
+          <button type="button" class="btn" data-model="${name}" ${m.busy || (m.ready && anyBusy) ? "disabled" : ""} aria-label="${m.ready ? "Remove" : "Download"} ${m.label}">${m.ready ? "Remove" : "Download"}</button>
         </div>`).join("");
     }
 
@@ -2443,8 +1916,8 @@
     }
 
     function renderAccount() {
-      document.getElementById("signedOutBox").style.display = currentUser ? "none" : "block";
-      document.getElementById("signedInBox").style.display = currentUser ? "block" : "none";
+      document.getElementById("signedOutBox").style.display = currentUser ? "none" : "grid";
+      document.getElementById("signedInBox").style.display = currentUser ? "grid" : "none";
       document.getElementById("accountEmail").textContent = currentUser ? currentUser.email : "";
     }
 
@@ -2629,7 +2102,7 @@
     const suggestInput = document.getElementById("suggestInput");
 
     function toggleSuggestForm(open) {
-      suggestForm.style.display = open ? "block" : "none";
+      suggestForm.style.display = open ? "grid" : "none";
       suggestBtn.setAttribute("aria-expanded", String(open));
     }
 
@@ -2687,6 +2160,7 @@
 
     document.getElementById("openSettingsBtn").addEventListener("click", () => {
       apiUrlInput.value = apiBaseUrl;
+      document.getElementById("settingsDays").innerHTML = todayHTML();
       checkSignIn();
       settingsModal.classList.add("open");
     });
@@ -2701,7 +2175,8 @@
 
     // ---------- Init ----------
     saveProgress();
-    renderStages();
+    drawnWidth = roadWidth();
+    renderStages({ scroll: true });
     applyDirectionUI();
     refreshModels().catch(() => {});
     renderAccount();
