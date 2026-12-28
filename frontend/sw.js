@@ -1,10 +1,12 @@
-const CACHE_NAME = "kasa-shell-v15";
+const CACHE_NAME = "kasa-shell-v16";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./course.js",
   "./art.js",
+  "./audio-index.js",
+  "./voice.js",
   "./write.js",
   "./grammar-worker.js",
   "./vendor/baloo-2.woff2",
