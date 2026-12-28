@@ -22,6 +22,9 @@ SAY = {
     "Twi": "tʃwˈiː", "Yaw": "jˈaʊ", "cedis": "sˈiːdiz", "cedi": "sˈiːdi",
 }
 
+# espeak writes these sounds with two letters; Kokoro was trained with one, and says "change" badly without it.
+ONE_LETTER = {"tʃ": "ʧ", "dʒ": "ʤ", "eɪ": "A", "aɪ": "I", "ɔɪ": "Y", "əʊ": "Q", "aʊ": "W"}
+
 
 def spoken(text):
     text = re.sub(r"\b(\d{1,2}):00\b", r"\1 o'clock", text)
@@ -41,7 +44,51 @@ def phonemes(tok, text):
         ipa, n = re.subn(pattern, SAY[word], ipa, count=1)
         if not n and SAY[word] not in ipa:
             print("NAME NOT FIXED", word, "|", text, "|", ipa, flush=True)
+    for two, one in ONE_LETTER.items():
+        ipa = ipa.replace(two, one)
     return ipa
+
+
+FRAME = 240  # 10 ms
+
+
+def loudness(samples):
+    return np.array([np.sqrt(np.mean(samples[i:i + FRAME] ** 2)) for i in range(0, len(samples) - FRAME, FRAME)])
+
+
+def cut_tail(samples):
+    """Takes off the faint sound the model adds after the last word."""
+    level = loudness(samples)
+    last = np.where(level > level.max() * 10 ** (-30 / 20))[0][-1]
+    samples = samples[:(last + 3) * FRAME].copy()
+    fade = min(480, len(samples))
+    samples[-fade:] *= np.linspace(1, 0, fade)
+    return samples
+
+
+def style(voice):
+    """The voice, with the style for longer text used for short text too. The styles for short text slur."""
+    voice = voice.copy()
+    voice[:120] = voice[120]
+    return voice
+
+
+def record_word(kokoro, voice, text):
+    """One word alone comes out badly, so it is said after "Say this word:" and cut out at the pause."""
+    ipa = f"{phonemes(kokoro.tokenizer, 'Say this word')}: {phonemes(kokoro.tokenizer, text).rstrip('.')}."
+    samples, rate = kokoro.create(ipa, voice=voice, speed=0.85, lang="en-gb", is_phonemes=True, clause_pause=0.4)
+    quiet = loudness(samples) < loudness(samples).max() * 0.02
+    longest, start, since = 0, 0, None
+    for i, q in enumerate(quiet):
+        if q and since is None:
+            since = i
+        elif not q and since is not None:
+            if since > 10 and i - since >= longest:
+                longest, start = i - since, i
+            since = None
+    if longest < 15:
+        print("NO PAUSE FOUND", text, flush=True)
+    return samples[max(0, start - 4) * FRAME:], rate
 
 
 def save(samples, rate, path):
@@ -63,14 +110,19 @@ def main():
     options = rt.SessionOptions()
     options.intra_op_num_threads = 1 if shards > 1 else 0
     kokoro = Kokoro.from_session(rt.InferenceSession(str(models / "kokoro-v1.0.onnx"), options), str(models / "voices-v1.0.bin"))
+    plain = {v: kokoro.get_voice_style(name) for v, name in VOICES.items()}
+    steady = {v: style(s) for v, s in plain.items()}
     for line in lines[shard::shards]:
         voice = line["key"][0]
         # Single words have no slow recording.
         for path, speed in [(out / f"{line['key']}.mp3", SPEED[voice])] + ([] if line["word"] else [(out / f"{line['key']}s.mp3", SLOW[voice])]):
             if path.exists():
                 continue
-            samples, rate = kokoro.create(phonemes(kokoro.tokenizer, line["text"]), voice=VOICES[voice], speed=speed, lang="en-gb", is_phonemes=True)
-            save(samples, rate, path)
+            if line["word"]:
+                samples, rate = record_word(kokoro, plain[voice], line["text"])
+            else:
+                samples, rate = kokoro.create(phonemes(kokoro.tokenizer, line["text"]), voice=steady[voice], speed=speed, lang="en-gb", is_phonemes=True)
+            save(cut_tail(samples), rate, path)
     print("done", flush=True)
 
 
