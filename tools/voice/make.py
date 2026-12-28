@@ -66,6 +66,22 @@ def cut_tail(samples):
     return samples
 
 
+def cut_release(samples, ipa, keep=6):
+    """After a last p, t, k, b, d or g the model adds a short vowel ("hat-uh"). Keeps only its start."""
+    if not re.search("[ptkbdɡ][^\\w]*$", ipa):
+        return samples
+    level = 20 * np.log10(loudness(samples) + 1e-6)
+    first = max(0, len(level) - 45)
+    # The mouth closes at the last dip that is followed by a clear rise.
+    for i in range(len(level) - 5, first, -1):
+        if level[i] == level[max(0, i - 3):i + 4].min() and level[i:i + 20].max() - level[i] > 3 and level[max(0, i - 14):i].max() - level[i] > 3:
+            samples = samples[:(i + keep) * FRAME].copy()
+            fade = min(5 * FRAME, len(samples))
+            samples[-fade:] *= np.linspace(1, 0, fade)
+            return samples
+    return samples
+
+
 def style(voice):
     """The voice, with the style for longer text used for short text too. The styles for short text slur."""
     voice = voice.copy()
@@ -122,7 +138,7 @@ def main():
                 samples, rate = record_word(kokoro, plain[voice], line["text"])
             else:
                 samples, rate = kokoro.create(phonemes(kokoro.tokenizer, line["text"]), voice=steady[voice], speed=speed, lang="en-gb", is_phonemes=True)
-            save(cut_tail(samples), rate, path)
+            save(cut_release(cut_tail(samples), phonemes(kokoro.tokenizer, line["text"])), rate, path)
     print("done", flush=True)
 
 
