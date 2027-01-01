@@ -7,8 +7,10 @@
   <meta name="description" content="Kasa: learn English with short lessons, stories and conversations, and translate between Twi and English." />
   <title>Kasa — Learn English</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icons/icon-192.png" />
-  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" href="icons/logo.svg" type="image/svg+xml" />
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="Kasa" />
   <link rel="preload" href="vendor/baloo-2.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -27,6 +29,13 @@
 
     <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
       <span id="statusText"></span>
+    </div>
+
+    <div id="installStrip" class="install-strip" hidden>
+      <img src="icons/icon-192.png" width="44" height="44" alt="" />
+      <p>Put Kasa on your phone</p>
+      <button type="button" id="stripInstallBtn" class="btn">Install</button>
+      <button type="button" id="stripLaterBtn" class="round-btn" aria-label="Not now"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
     </div>
 
     <main>
@@ -209,7 +218,7 @@
     </main>
 
     <nav class="main-nav" aria-label="Main">
-      <strong class="nav-brand">Kasa</strong>
+      <strong class="nav-brand"><img src="icons/logo.svg" width="44" height="44" alt="" />Kasa</strong>
       <button type="button" class="nav-btn active" data-screen="path" aria-current="page">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21 10.500 3M16 21 13.500 3M12 6v2M12 12v2M12 18v2"></path></svg>
         Road
@@ -254,6 +263,10 @@
             <p><strong id="accountEmail"></strong><br><span id="syncStatus" aria-live="polite"></span></p>
             <button type="button" id="signOutBtn" class="btn btn-block">Sign out</button>
             <button type="button" id="deleteAccountBtn" class="text-btn">Delete my account</button>
+          </div>
+          <div id="installBox" class="stack install-box">
+            <button type="button" id="installBtn" class="btn btn-block" hidden>Install Kasa on this phone</button>
+            <div id="installSteps"></div>
           </div>
           <a href="privacy.html">Privacy</a>
           <details class="more">
@@ -2245,5 +2258,7 @@
     }
   </script>
   <script src="write.js"></script>
+  <script src="install.js"></script>
+  <script src="birthday/birthday.js"></script>
 </body>
 </html>

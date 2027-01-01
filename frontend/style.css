@@ -59,6 +59,13 @@ svg { flex-shrink: 0; }
 .status-banner.visible { display: block; }
 .status-banner.offline { background: var(--warn-bg); color: var(--warn-ink); }
 .status-banner.online { background: var(--ok-bg); color: var(--ok-ink); }
+.install-strip { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 18px; background: var(--cream-dark); }
+.install-strip img { border-radius: 11px; }
+.install-strip p { flex: 1; font-weight: 700; line-height: 1.2; }
+.install-strip .btn { min-height: 48px; padding: 6px 16px; font-size: 18px; background: var(--deep); color: var(--white); }
+.install-strip .round-btn { background: none; }
+.focus .install-strip { display: none; }
+.install-box ol { margin: 8px 0 0; padding-left: 24px; }
 main { flex: 1; display: flex; flex-direction: column; padding-bottom: calc(var(--nav-h) + var(--safe-b)); }
 .screen { display: none; }
 .screen.active { display: block; flex: 1; }
@@ -373,7 +380,7 @@ body:not(.focus) #screen-path.active { background: var(--field); }
   body:not(.focus) { --side: 230px; }
   body:not(.focus) main { padding-bottom: 0; }
   .main-nav { right: auto; top: 0; width: 230px; flex-direction: column; gap: 6px; padding: 26px 16px; border-top: 0; border-right: 2px solid var(--line); }
-  .nav-brand { display: block; margin: 0 0 22px 16px; font-size: 34px; line-height: 1; font-weight: 800; }
+  .nav-brand { display: flex; align-items: center; gap: 12px; margin: 0 0 22px 16px; font-size: 34px; line-height: 1; font-weight: 800; }
   .nav-btn { flex: none; flex-direction: row; justify-content: flex-start; gap: 14px; height: 58px; padding: 0 16px; border-radius: 14px; font-size: 20px; }
   .nav-btn.active { background: var(--cream-dark); }
   .top-bar { padding-inline: 32px; }
