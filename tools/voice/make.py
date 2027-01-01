@@ -27,6 +27,8 @@ ONE_LETTER = {"tʃ": "ʧ", "dʒ": "ʤ", "eɪ": "A", "aɪ": "I", "ɔɪ": "Y", "ə
 
 
 def spoken(text):
+    if re.fullmatch(r"\d{3}", text):  # the end of a phone number
+        return " ".join(text)
     text = re.sub(r"\b(\d{1,2}):00\b", r"\1 o'clock", text)
     text = re.sub(r"\b(\d{1,2}):0(\d)\b", r"\1 oh \2", text)
     return re.sub(r"\b(\d{1,2}):(\d\d)\b", r"\1 \2", text)
@@ -107,6 +109,29 @@ def record_word(kokoro, voice, text):
     return samples[max(0, start - 4) * FRAME:], rate
 
 
+def record_gap(kokoro, voices, text, speed):
+    """A sentence with a missing word: a short soft tone stands where "___" is."""
+    plain, steady = voices
+    rate = 24000
+    t = np.arange(int(rate * 0.32)) / rate
+    tone = 0.1 * np.sin(2 * np.pi * 440 * t) * np.minimum(1, np.minimum(t, t[::-1]) / 0.04)
+    gap = np.zeros(int(rate * 0.12))
+
+    def side(words):
+        words = words.strip()
+        if not re.search(r"\w", words):
+            return []
+        if " " not in words:
+            samples, _ = record_word(kokoro, plain, words)
+        else:
+            samples, _ = kokoro.create(phonemes(kokoro.tokenizer, words), voice=steady, speed=speed, lang="en-gb", is_phonemes=True)
+        samples = cut_release(cut_tail(samples), phonemes(kokoro.tokenizer, words))
+        return [samples * (0.12 / np.sqrt(np.mean(samples[np.abs(samples) > 0.02] ** 2)))]
+
+    before, after = text.split("___")
+    return np.concatenate([*side(before), gap, tone, gap, *side(after)]), rate
+
+
 def save(samples, rate, path):
     voiced = samples[np.abs(samples) > 0.02]
     if not len(voiced):
@@ -133,6 +158,10 @@ def main():
         # Single words have no slow recording.
         for path, speed in [(out / f"{line['key']}.mp3", SPEED[voice])] + ([] if line["word"] else [(out / f"{line['key']}s.mp3", SLOW[voice])]):
             if path.exists():
+                continue
+            if "___" in line["text"]:
+                samples, rate = record_gap(kokoro, (plain[voice], steady[voice]), line["text"], speed)
+                save(samples, rate, path)
                 continue
             if line["word"]:
                 samples, rate = record_word(kokoro, plain[voice], line["text"])
