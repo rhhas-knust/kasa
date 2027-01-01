@@ -219,19 +219,20 @@ function openWriting(chosen, from = "write") {
   writingTask = chosen;
   writeFrom = from;
   switchScreen("write");
+  setNow({ task: chosen.id, from });
   setFocus(true);
   writeListView.hidden = true;
   writePadView.hidden = false;
   const starters = chosen.starters ? chosen.starters.map((s) => s.replace(/…/g, "").trim() + " ") : chosen.parts.map((p) => p.start);
-  document.getElementById("writeTitle").textContent = chosen.title;
-  document.getElementById("writeScene").textContent = chosen.scene;
-  document.getElementById("writeParts").innerHTML = chosen.parts.map((p) => `<li><span class="dot" aria-hidden="true">${icon(TICK, 18)}</span>${escapeHTML(p.goal)}<span class="sr-only"></span></li>`).join("");
+  document.getElementById("writeTitle").innerHTML = wordsHTML(chosen.title);
+  document.getElementById("writeScene").innerHTML = wordsHTML(chosen.scene);
+  document.getElementById("writeParts").innerHTML = chosen.parts.map((p) => `<li><span class="dot" aria-hidden="true">${icon(TICK, 18)}</span>${wordsHTML(p.goal)}<span class="sr-only"></span></li>`).join("");
   document.getElementById("writeStarters").innerHTML = starters.length ? `
     <details class="look-back"><summary>Help me begin</summary>
       <div class="chips">${starters.map((s, i) => `<button type="button" class="chip" data-start="${i}">${escapeHTML(s.trim())}\u00a0…</button>`).join("").replace(/([.?!,])\u00a0…/g, "$1")}</div>
     </details>` : "";
   document.getElementById("writeExample").innerHTML = chosen.example ? `
-    <details class="look-back"><summary>See an example</summary><p class="example">${escapeHTML(chosen.example)}</p></details>` : "";
+    <details class="look-back"><summary>See an example</summary><p class="example">${wordsHTML(chosen.example)}</p></details>` : "";
   document.querySelectorAll("#writeStarters [data-start]").forEach((btn) => btn.addEventListener("click", () => {
     const before = writePad.value;
     setPad(before + (before && !/\s$/.test(before) ? " " : "") + starters[Number(btn.dataset.start)]);
@@ -240,6 +241,7 @@ function openWriting(chosen, from = "write") {
   }));
   setPad(loadWriting().drafts[chosen.id] || "");
   window.scrollTo(0, 0);
+  speakEnglish(chosen.starters ? chosen.title : chosen.scene, 0.92);
   wakeGrammar().catch((error) => console.error(error));
 }
 
@@ -288,7 +290,7 @@ function renderIssues() {
   const more = writeIssues.length - shown.length;
   const getChecker = canCheckGrammar() && !grammarReady ? `
     <div class="note">
-      <p>Kasa can find many more mistakes with its full checker. Download it once (8 MB). After that it works without internet, and your writing stays on this phone.</p>
+      <p>Get the full checker to find more mistakes (8 MB, once). Your writing stays on this phone.</p>
       <button type="button" id="getCheckerBtn" class="btn btn-block">Get the checker</button>
     </div>` : "";
   document.getElementById("writeResult").innerHTML = `
@@ -308,7 +310,7 @@ function renderIssues() {
     }).join("")}
     ${more > 0 ? `<p class="helper-text">Fix these first. There ${more === 1 ? "is one more" : `are ${more} more`} after them.</p>` : ""}
     ${missing.length ? `<div class="note"><p><strong>You could still add:</strong></p><ul>${missing.map((p) => `<li>${escapeHTML(p.goal)}</li>`).join("")}</ul></div>` : ""}
-    ${shown.length ? "" : `<p class="helper-text">Kasa can miss some mistakes. Tap Hear it and listen once before you send it.</p>`}
+    ${shown.length ? "" : `<p class="helper-text">Kasa can miss some mistakes. Listen once before you send it.</p>`}
     ${getChecker}`;
   const root = document.getElementById("writeResult");
   root.querySelectorAll("[data-fix]").forEach((btn) => btn.addEventListener("click", () => {
@@ -347,6 +349,7 @@ function applyFix(issue, n) {
   const rest = writeIssues.filter((other) => other !== issue)
     .map((other) => (other.start >= issue.end ? { ...other, start: other.start + shift, end: other.end + shift } : other));
   setPad(text.slice(0, issue.start) + fix + text.slice(issue.end));
+  if (issue.spelling) saveHardWord(fix, splitSentences(writePad.value.replace(/\n+/g, " ")).find((s) => s.split(/\s+/).some((w) => wordKey(w) === wordKey(fix))) || fix);
   writeIssues = rest;
   renderIssues();
   document.getElementById("checkWritingBtn").textContent = "Check again";

@@ -1,6 +1,6 @@
 # Kasa's voice
 
-The recordings in `frontend/audio/` are made ahead of time with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), so the phone only plays small MP3 files. George reads lessons and stories; Fable is the other person in conversations. Text with no recording uses the phone's own voice.
+The recordings in `frontend/audio/` are made ahead of time with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), so the phone only plays small MP3 files. George reads lessons and stories; Fable is the other person in conversations. Text with no recording uses the phone's own voice. Questions, every answer and every word that can be tapped are recorded too; in a sentence with a missing word, a short tone stands for "___".
 
 After changing English text in `frontend/course.js`, record the new lines from the root of the repository:
 

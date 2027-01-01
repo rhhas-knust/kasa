@@ -17,13 +17,22 @@ function clipKey(text, voice = "g") {
   return `${voice}-${(4294967296 * (2097151 & b) + (a >>> 0)).toString(36)}`;
 }
 
-// Everything a lesson or conversation step can say, as [text, voice].
+// A word without the marks around it, as it is said when its tile is tapped.
+const bareWord = (word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+
+// Everything a lesson or conversation step can say, as [text, voice], in the order it is needed.
 const stepLines = (step) => [
   [step.them, "f"],
   [step.say, "g"],
-  [step.target, "g"],
+  [step.goal, "g"],
+  [step.prompt, "g"],
+  [step.hint, "g"],
+  [step.text, "g"],
+  [step.sentence, "g"], // "___" is recorded as a short tone
   ...(step.examples || []).map((ex) => [ex, "g"]),
-  [step.kind === "reply" && step.options[0], "g"],
+  ...(step.options || []).map((option) => [option, "g"]),
+  ...(step.kind === "build" ? step.target.split(" ").map((word) => [bareWord(word), "g"]) : []),
+  [step.target, "g"],
   [step.kind === "gap" && step.sentence.replace("___", step.options[0]), "g"]
 ].filter(([text]) => text);
 
@@ -42,7 +51,8 @@ if (voicePlayer) {
 
 const clipFor = (sentence, voice, slow) => {
   const key = clipKey(sentence, voice);
-  return CLIPS.has(key) ? `audio/${key}${slow ? "s" : ""}.mp3` : null;
+  // Single words have no slow recording.
+  return CLIPS.has(key) ? `audio/${key}${slow && /\s/.test(sentence) ? "s" : ""}.mp3` : null;
 };
 
 // Gets a recording from this phone, or downloads and keeps it.
@@ -72,6 +82,7 @@ function stopSpeaking() {
   if (voicePlayer) voicePlayer.pause();
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   markSentence(-1);
+  document.querySelectorAll(".reading").forEach((el) => el.classList.remove("reading"));
 }
 
 // text is a string, or [[text, voice], …] for a conversation.
@@ -84,6 +95,16 @@ function speakEnglish(text, rate = 1.0, onSentence, voice = "g") {
   // One voice throughout: if any sentence has no recording, the phone reads them all.
   if (urls.length && urls.every(Boolean)) playClips(urls, sentences, rate, onSentence);
   else phoneSpeak(sentences, rate, onSentence);
+}
+
+// Reads the parts of a question one after another: [[text, voice, element], …].
+// The element, if there is one, is marked while its text is read.
+function readParts(parts, rate = 0.92) {
+  const owners = parts.flatMap(([text, , el]) => splitSentences(text).map(() => el));
+  speakEnglish(parts, rate, (i) => {
+    owners.forEach((el) => el?.classList.remove("reading"));
+    owners[i]?.classList.add("reading");
+  });
 }
 
 async function playClips(urls, sentences, rate, onSentence) {
@@ -132,7 +153,7 @@ function phoneSpeak(sentences, rate, onSentence, from = 0) {
   // One sentence at a time: some phones stop speaking part-way through long text.
   sentences.forEach((sentence, i) => {
     if (i < from) return;
-    const u = new SpeechSynthesisUtterance(sentence);
+    const u = new SpeechSynthesisUtterance(sentence.replace(/_+/g, "…"));
     u.lang = "en-GB";
     u.rate = rate;
     if (gb) u.voice = gb;
